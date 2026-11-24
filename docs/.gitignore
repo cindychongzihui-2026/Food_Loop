@@ -1,0 +1,25 @@
+# Frontend dependencies
+node_modules/
+
+# Frontend build output
+dist/
+
+# Java compiled files
+*.class
+out/
+target/
+
+# API keys and environment variables
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.vscode/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
