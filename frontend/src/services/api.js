@@ -1,0 +1,130 @@
+﻿const API_BASE_URL = "http://localhost:8080/api";
+
+const TOKEN_KEY = "foodloop_token";
+
+// Get saved login token
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+// Save login token
+function saveToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+// Remove login token
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+// Common API request function
+async function request(endpoint, options = {}) {
+  const headers = {
+    Accept: "application/json",
+    ...options.headers,
+  };
+
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const token = getToken();
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  });
+
+  const text = await response.text();
+
+  let result = null;
+
+  if (text) {
+    try {
+      result = JSON.parse(text);
+    } catch {
+      throw new Error("Invalid response from server");
+    }
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      result?.error?.message || "Something went wrong"
+    );
+
+    error.code = result?.error?.code || "UNKNOWN_ERROR";
+    error.status = response.status;
+
+    throw error;
+  }
+
+  return result?.data;
+}
+
+// Authentication APIs
+export async function register(userData) {
+  return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(userData),
+  });
+}
+
+export async function login(email, password) {
+  const data = await request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!data?.token) {
+    throw new Error("Login response does not contain a token");
+  }
+
+  saveToken(data.token);
+
+  return data;
+}
+
+export async function logout() {
+  try {
+    return await request("/auth/logout", {
+      method: "POST",
+    });
+  } finally {
+    clearToken();
+  }
+}
+
+// User profile APIs
+export async function getCurrentUser() {
+  return request("/users/me");
+}
+
+export async function updateProfile(name) {
+  return request("/users/me", {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function changePassword(oldPassword, newPassword) {
+  return request("/users/me/password", {
+    method: "POST",
+    body: JSON.stringify({ oldPassword, newPassword }),
+  });
+}
+
+// Admin APIs
+export async function getAllUsers() {
+  return request("/admin/users");
+}
+
+export async function updateUserStatus(id, active) {
+  return request(`/admin/users/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ active }),
+  });
+}

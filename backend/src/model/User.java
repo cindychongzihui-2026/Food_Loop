@@ -1,6 +1,8 @@
 
 package model;
 
+import util.PasswordUtil;
+
 public abstract class User {
 
     private final String userId;
@@ -43,5 +45,25 @@ public abstract class User {
         this.active = active;
     }
 
+    // Convert user information into a file record
+    public String toDataRecord(String roleFields) {
+    return userId + "|" + getRole() + "|" + name + "|"
+            + email + "|" + passwordHash + "|" + active
+            + "|" + roleFields;
+    }
+
+    // Verify the entered password
+    public boolean verifyPassword(String password) {
+        return PasswordUtil.verifyPassword(password, passwordHash);
+    }
+
+// Update password hash and return the old hash
+    public String updatePasswordHash(String newHash) {
+        String oldHash = this.passwordHash;
+        this.passwordHash = newHash;
+        return oldHash;
+    }
+
     public abstract String getRole();
 }
+
