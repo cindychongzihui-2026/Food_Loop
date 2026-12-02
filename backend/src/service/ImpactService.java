@@ -71,8 +71,10 @@ public class ImpactService {
 
         return total;
     }
-                private ImpactSummary summarizeCollected(
-                        User actor, Reservation[] reservations) {
+                    synchronized ImpactSummary calculateImpact(User actor, Reservation[] reservations) {
+        if (actor == null || !actor.isActive()) {
+            throw new SecurityException("An active account is required.");
+        }
         double recordedWasteKg = totalWasteKg(wasteRecordsFor(actor));
         long mealsRescued = 0;
         long moneySavedCents = 0;

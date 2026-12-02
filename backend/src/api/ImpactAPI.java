@@ -12,8 +12,15 @@ import java.time.format.DateTimeParseException;
 public class ImpactAPI {
     private final ImpactService impactService;
 
-    public ImpactAPI(ImpactService impactService) {
+        private final service.AIService aiService;
+
+    public ImpactAPI(ImpactService impactService, service.AIService aiService) {
         this.impactService = impactService;
+        this.aiService = aiService;
+    }
+
+    public String generateAdvice(User actor) throws exception.AIServiceException {
+        return aiService.advise(actor);
     }
 
     public WasteRecord[] listWaste(User actor) {

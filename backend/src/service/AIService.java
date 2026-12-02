@@ -9,17 +9,30 @@ public class AIService {
         this.impactService = impactService;
     }
 
-    private String buildPrompt(model.User actor) {
+        public String advise(model.User actor) throws exception.AIServiceException {
         checkAdvisorAccess(actor);
         model.WasteRecord[] records = impactService.listWaste(actor);
 
-        double wasteKg = 0;
-        for (model.WasteRecord record : records) {
-            wasteKg += record.getWasteKg();
+        if (records.length == 0) {
+            return "No waste records yet. Add a waste record before requesting recommendations.";
         }
 
+        var request = buildGeminiRequest(buildPrompt(records));
+        return readGeminiAdvice(sendRequest(request));
+    }
+
+    private String buildPrompt(model.WasteRecord[] records) {
+
+                double wasteKg = 0;
+        long leftoverPortions = 0;
+
+        for (model.WasteRecord record : records) {
+            wasteKg += record.getWasteKg();
+            leftoverPortions += record.getLeftoverQuantity();
+        }
         return "Suggest three practical ways a campus cafeteria can reduce food waste.\n"
                 + "Number of waste records: " + records.length + "\n"
+                + "Total leftover portions: " + leftoverPortions + "\n"
                 + "Total recorded waste: " + wasteKg + " kg\n"
                 + "Use these totals and avoid guessing what caused the waste.";
     }
@@ -45,6 +58,10 @@ public class AIService {
         .build()
                     .send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
 
+                        if (response.statusCode() == 503) {
+                throw new exception.AIServiceException(
+                        "Gemini is temporarily unavailable. Please try again later.");
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new exception.AIServiceException(
                         "AI provider returned HTTP " + response.statusCode() + ".");
@@ -57,5 +74,55 @@ public class AIService {
             Thread.currentThread().interrupt();
             throw new exception.AIServiceException("The AI request was interrupted.");
         }
+    }
+        private java.net.http.HttpRequest buildGeminiRequest(String prompt)
+            throws exception.AIServiceException {
+        String text = prompt.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n");
+
+        String body = "{\"contents\":[{\"parts\":[{\"text\":\"" + text + "\"}]}]}";
+
+        return java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(
+                        "https://generativelanguage.googleapis.com/v1beta/models/"
+                                + "gemini-3.1-flash-lite:generateContent"))
+                .timeout(java.time.Duration.ofSeconds(20))
+                .header("Content-Type", "application/json")
+                .header("x-goog-api-key", readApiKey())
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body))
+                .build();
+    }
+    private String readGeminiAdvice(String body) throws exception.AIServiceException {
+        try {
+            var reply = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
+            var candidates = reply.getAsJsonArray("candidates");
+
+            if (candidates != null && !candidates.isEmpty()) {
+                var content = candidates.get(0).getAsJsonObject().getAsJsonObject("content");
+                var parts = content == null ? null : content.getAsJsonArray("parts");
+                StringBuilder advice = new StringBuilder();
+
+                if (parts != null) {
+                    for (var item : parts) {
+                        var part = item.getAsJsonObject();
+                        if (part.has("thought") && part.get("thought").getAsBoolean()) {
+                            continue;
+                        }
+                        if (part.has("text") && part.get("text").isJsonPrimitive()) {
+                            advice.append(part.get("text").getAsString());
+                        }
+                    }
+                }
+
+                if (!advice.toString().isBlank()) {
+                    return advice.toString();
+                }
+            }
+        } catch (com.google.gson.JsonParseException | IllegalStateException | ClassCastException error) {
+            throw new exception.AIServiceException("Gemini returned an unreadable reply.");
+        }
+
+        throw new exception.AIServiceException("Gemini returned no advice.");
     }
 }
