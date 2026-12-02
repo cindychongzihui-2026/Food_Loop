@@ -3,12 +3,16 @@ import model.Cafeteria;
 import model.Reservation;
 import service.ReservationService;
 import exception.InvalidReservationException;
+import service.NotificationService;
 
 public class ReservationServiceTest {
 
     public static void main(String[] args) throws Exception {
 
-        ReservationService service = new ReservationService();
+        NotificationService notificationService = new NotificationService();
+        notificationService.load();
+
+        ReservationService service = new ReservationService(notificationService);
 
         service.load();
 

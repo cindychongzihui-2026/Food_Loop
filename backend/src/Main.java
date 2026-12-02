@@ -25,11 +25,13 @@ public class Main {
         // Initialize shared services
         UserService userService = new UserService();
 
-        ReservationService reservationService = new ReservationService();
-        reservationService.load();
-
         NotificationService notificationService = new NotificationService();
         notificationService.load();
+
+        ReservationService reservationService =
+              new ReservationService(notificationService);
+
+        reservationService.load();
         
         // Authentication API
         server.createContext(

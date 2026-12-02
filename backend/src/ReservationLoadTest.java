@@ -1,11 +1,15 @@
 import model.Reservation;
 import service.ReservationService;
+import service.NotificationService;
 
 public class ReservationLoadTest {
 
     public static void main(String[] args) throws Exception {
 
-        ReservationService service = new ReservationService();
+       NotificationService notificationService = new NotificationService();
+       notificationService.load();
+
+       ReservationService service = new ReservationService(notificationService);
 
         service.load();
 
