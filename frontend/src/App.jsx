@@ -7,6 +7,7 @@ import Profile from "./pages/Profile";
 import ChangePassword from "./pages/ChangePassword";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import { logout, getToken, getCurrentUser, clearToken } from "./services/api";
+import ReservationPage from "./pages/reservation/ReservationPage";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("login");
@@ -90,8 +91,19 @@ function App() {
           onLogout={handleLogout}
           onEditProfile={() => setCurrentPage("profile")}
           onChangePassword={() => setCurrentPage("changePassword")}
+          onViewReservations={() => setCurrentPage("reservations")}
         />
       )}
+
+      {currentPage === "reservations" &&
+        currentUser &&
+        (currentUser.role === "STUDENT" ||
+         currentUser.role === "CAFETERIA") && (
+          <ReservationPage
+           role={currentUser.role}
+            onBack={() => setCurrentPage("dashboard")}
+          />
+    )}
 
       {currentPage === "profile" && currentUser && (
         <Profile

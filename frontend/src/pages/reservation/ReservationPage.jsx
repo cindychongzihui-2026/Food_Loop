@@ -1,14 +1,61 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  getReservations,
+  collectReservation
+} from "../../services/api";
 import "./ReservationPage.css";
 
 function ReservationPage({
-  reservations = [],
   role = "STUDENT",
-  onCancel,
-  onCollect
+  onBack
 }) {
 
   const [filter, setFilter] = useState("ALL");
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [collectingId, setCollectingId] = useState(null);
+  async function loadReservations() {
+  setLoading(true);
+  setError("");
+
+  try {
+    const data = await getReservations();
+    setReservations(data);
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+useEffect(() => {
+  loadReservations();
+}, []);
+
+async function handleCollect(reservationId) {
+  if (collectingId !== null) {
+    return;
+  }
+
+  setError("");
+  setSuccess("");
+  setCollectingId(reservationId);
+
+  try {
+    await collectReservation(reservationId);
+
+    setSuccess("Collection confirmed successfully.");
+
+    await loadReservations();
+
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setCollectingId(null);
+  }
+}
 
   const statuses = [
     "ALL",
@@ -25,6 +72,26 @@ function ReservationPage({
 
   return (
     <div className="reservation-page">
+
+      <button onClick={onBack}>
+      ← Back to Dashboard
+      </button>
+
+      {loading && (
+       <p>Loading reservations...</p>
+      )}
+
+      {error && (
+       <p style={{ color: "red" }}>
+        {error}
+      </p>
+      )}
+
+      {success && (
+       <p style={{ color: "green" }}>
+         {success}
+       </p>
+    )}
 
       <h1>
         {role === "CAFETERIA"
@@ -81,7 +148,7 @@ function ReservationPage({
 
       <div className="reservation-list">
 
-        {filteredReservations.length === 0 ? (
+        {loading ? null : error && reservations.length === 0 ? null : filteredReservations.length === 0 ? (
 
           <div className="reservation-empty">
             <h3>No reservations found</h3>
@@ -140,31 +207,30 @@ function ReservationPage({
 
                 <div className="reservation-actions">
 
-                  {role === "STUDENT" && (
-                    <button
-                      className="cancel-button"
-                      disabled={!onCancel}
-                      onClick={() =>
-                        onCancel(reservation.reservationId)
-                      }
-                    >
-                      Cancel Reservation
-                    </button>
-                  )}
+                {role === "STUDENT" && (
+                 <button
+                   className="cancel-button"
+                   disabled
+                >
+                   Cancel Reservation
+                </button>
+        )}
 
-                  {role === "CAFETERIA" && (
-                    <button
-                      className="collect-button"
-                      disabled={!onCollect}
-                      onClick={() =>
-                        onCollect(reservation.reservationId)
-                      }
-                    >
-                      Confirm Collection
-                    </button>
-                  )}
+               {role === "CAFETERIA" && (
+                <button
+                  className="collect-button"
+                  disabled={collectingId !== null}
+                  onClick={() =>
+                    handleCollect(reservation.reservationId)
+               }
+        >
+               {collectingId === reservation.reservationId
+                  ? "Confirming..."
+                  : "Confirm Collection"}
+               </button>
+            )}
 
-                </div>
+             </div>
 
               )}
 

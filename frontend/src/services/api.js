@@ -128,3 +128,31 @@ export async function updateUserStatus(id, active) {
     body: JSON.stringify({ active }),
   });
 }
+
+// Reservation APIs
+export async function getReservations() {
+  return request("/reservations");
+}
+
+export async function collectReservation(reservationId) {
+  return request(
+    `/reservations/${encodeURIComponent(reservationId)}/collect`,
+    {
+      method: "POST",
+    }
+  );
+}
+
+// Notification APIs
+export async function getNotifications() {
+  return request("/notifications");
+}
+
+export async function markNotificationRead(notificationId) {
+  return request(
+    `/notifications/${encodeURIComponent(notificationId)}/read`,
+    {
+      method: "PATCH",
+    }
+  );
+}

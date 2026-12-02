@@ -1,7 +1,12 @@
-﻿
-import "./Dashboard.css";
+﻿import "./Dashboard.css";
 
-function Dashboard({ user, onLogout, onEditProfile, onChangePassword }) {
+function Dashboard({
+  user,
+  onLogout,
+  onEditProfile,
+  onChangePassword,
+  onViewReservations
+}) {
   return (
     <main className="dashboard-page">
       <section className="dashboard-card">
@@ -19,13 +24,24 @@ function Dashboard({ user, onLogout, onEditProfile, onChangePassword }) {
           <p><strong>Role:</strong> {user?.role || "-"}</p>
         </div>
 
-        <button onClick={onEditProfile}>Edit Profile</button>
+        <button onClick={onViewReservations}>
+          {user?.role === "CAFETERIA"
+            ? "Incoming Reservations"
+            : "My Reservations"}
+        </button>
+
+        <button onClick={onEditProfile}>
+          Edit Profile
+        </button>
 
         <button onClick={onChangePassword}>
           Change Password
         </button>
 
-        <button onClick={onLogout}>Logout</button>
+        <button onClick={onLogout}>
+          Logout
+        </button>
+
       </section>
     </main>
   );
