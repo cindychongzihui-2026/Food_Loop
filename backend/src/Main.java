@@ -11,6 +11,7 @@ import api.AdminHandler;
 
 import service.NotificationService;
 import api.NotificationHandler;
+import service.ReservationService;
 
 
 public class Main {
@@ -20,13 +21,15 @@ public class Main {
         HttpServer server = HttpServer.create(
                 new InetSocketAddress("localhost", 8080), 0);
 
-        // Create one shared UserService
+        // Initialize shared services
         UserService userService = new UserService();
-        NotificationService notificationService =
-        new NotificationService();
 
+        ReservationService reservationService = new ReservationService();
+        reservationService.load();
+
+        NotificationService notificationService = new NotificationService();
         notificationService.load();
-
+        
         // Authentication API
         server.createContext(
                 "/api/auth",
