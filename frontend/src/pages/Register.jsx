@@ -32,10 +32,10 @@ function Register({ onBackToLogin }) {
       userData.name = name;
       userData.matricNo = matricNo;
     } else {
+      userData.name = name;
       userData.cafeteriaName = name;
       userData.location = location;
     }
-
     try {
       await register(userData);
       setSuccess("Registration successful! You can now log in.");

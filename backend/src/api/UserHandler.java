@@ -21,8 +21,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-
-
 public class UserHandler implements HttpHandler {
 
     private final UserService userService;
@@ -148,6 +146,7 @@ public class UserHandler implements HttpHandler {
         return userService.authenticate(token);
     }
 
+    // Read and validate JSON request body
     private JsonObject readJson(HttpExchange exchange)
             throws IOException {
 
@@ -160,7 +159,20 @@ public class UserHandler implements HttpHandler {
                     "Request body cannot be empty.");
         }
 
-        return JsonParser.parseString(body).getAsJsonObject();
+        try {
+            JsonElement element = JsonParser.parseString(body);
+
+            if (!element.isJsonObject()) {
+                throw new IllegalArgumentException(
+                        "Request body must be a JSON object.");
+            }
+
+            return element.getAsJsonObject();
+
+        } catch (JsonParseException e) {
+            throw new IllegalArgumentException(
+                    "Invalid JSON format.");
+        }
     }
 
     private String getString(JsonObject body, String field) {

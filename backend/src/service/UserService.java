@@ -1,4 +1,3 @@
-
 package service;
 
 import model.User;
@@ -37,9 +36,89 @@ public class UserService {
     // Constructor
     public UserService() throws IOException {
         loadUsers();
+        initializeDefaultAdmin();
     }
 
+    // Initialize the first admin only when no admin exists
+    private void initializeDefaultAdmin() throws IOException {
 
+        // Keep existing admin accounts unchanged
+        for (int i = 0; i < userCount; i++) {
+            if (users[i] instanceof Admin) {
+                return;
+            }
+        }
+
+        // Read initial admin information from environment variables
+        String name = System.getenv("FOODLOOP_ADMIN_NAME");
+        String email = System.getenv("FOODLOOP_ADMIN_EMAIL");
+        String password = System.getenv("FOODLOOP_ADMIN_PASSWORD");
+
+        // If all variables are missing, skip initialization
+        if (name == null && email == null && password == null) {
+            System.out.println(
+                "WARNING: No admin account found. "
+                + "Set FOODLOOP_ADMIN_NAME, FOODLOOP_ADMIN_EMAIL "
+                + "and FOODLOOP_ADMIN_PASSWORD to initialize one."
+            );
+            return;
+        }
+
+        // All three variables are required
+        if (!isValidField(name)
+                || !isValidField(email)
+                || !isValidField(password)) {
+
+            throw new IOException(
+                "Invalid initial admin configuration."
+            );
+        }
+
+        name = name.trim();
+        email = email.trim().toLowerCase();
+
+        // Check whether the email is already used
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getEmail().equalsIgnoreCase(email)) {
+                throw new IOException(
+                    "Initial admin email is already registered."
+                );
+            }
+        }
+
+        // Check user capacity
+        if (userCount >= MAX_USERS) {
+            throw new IOException(
+                "Cannot initialize admin: user storage is full."
+            );
+        }
+
+        // Create the first admin
+        String userId = UUID.randomUUID().toString();
+        String passwordHash = PasswordUtil.hashPassword(password);
+
+        Admin admin = new Admin(
+            userId,
+            name,
+            email,
+            passwordHash,
+            true
+        );
+
+        // Add admin to the user array
+        users[userCount] = admin;
+        userCount++;
+
+        // Save admin to users.txt
+        try {
+            saveUsers();
+            System.out.println("Initial admin account created successfully.");
+        } catch (IOException e) {
+            userCount--;
+            users[userCount] = null;
+            throw e;
+        }
+    }
 
     // Load users from users.txt
     private void loadUsers() throws IOException {
