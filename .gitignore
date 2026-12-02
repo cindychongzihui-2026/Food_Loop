@@ -1,0 +1,21 @@
+
+# Java compiled files
+*.class
+/backend/out/
+
+# Local backend data and testing
+/backend/data/
+/backend/test-run/
+/backend/src/data/
+
+# Frontend dependencies and build
+/frontend/node_modules/
+/frontend/dist/
+
+# Temporary preview backup
+/frontend/App.preview-backup.txt
+
+# Environment variables
+.env
+.env.*
+!.env.example

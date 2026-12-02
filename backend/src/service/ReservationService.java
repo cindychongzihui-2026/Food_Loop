@@ -5,8 +5,13 @@ import model.ReservationStatus;
 import model.User;
 import exception.InvalidReservationException;
 import exception.StorageFullException;
+import util.FileManager;
+import java.io.IOException;
+import java.time.LocalDateTime;
 
 public class ReservationService {
+
+    private static final String RESERVATION_FILE = "data/reservations.txt";
 
     private Reservation[] reservations = new Reservation[2000];
 
@@ -89,7 +94,27 @@ public Reservation[] listCollected() {
 
     return result;
 }
-public void expireDue() {
+private Reservation copyReservation(Reservation r) {
+
+    return new Reservation(
+            r.getReservationId(),
+            r.getStudentId(),
+            r.getFoodId(),
+            r.getCafeteriaId(),
+            r.getQuantity(),
+            r.getOriginalUnitPriceCents(),
+            r.getReservedUnitPriceCents(),
+            r.getReservedAt(),
+            r.getCollectionDeadline(),
+            r.getCollectedAt(),
+            r.getStatus()
+    );
+}
+public void expireDue() throws IOException {
+
+    Reservation[] backup = new Reservation[reservationCount];
+
+    boolean changed = false;
 
     for (int i = 0; i < reservationCount; i++) {
 
@@ -98,12 +123,36 @@ public void expireDue() {
         if (r.getStatus() == ReservationStatus.RESERVED
                 && r.isExpired()) {
 
+            backup[i] = copyReservation(r);
+
             r.markExpired();
+
+            changed = true;
+        }
+    }
+
+    if (changed) {
+
+        try {
+
+            save();
+
+        } catch (IOException e) {
+
+            for (int i = 0; i < reservationCount; i++) {
+
+                if (backup[i] != null) {
+
+                    reservations[i] = backup[i];
+                }
+            }
+
+            throw e;
         }
     }
 }
 public Reservation collect(User actor, String reservationId)
-        throws InvalidReservationException {
+        throws InvalidReservationException, IOException {
 
     if (actor == null || !actor.isActive()
             || !actor.getRole().equals("CAFETERIA")) {
@@ -140,8 +189,138 @@ public Reservation collect(User actor, String reservationId)
                 "Collection deadline has passed.");
     }
 
-    r.markCollected();
+    Reservation original = copyReservation(r);
 
-    return r;
+r.markCollected();
+
+try {
+
+    save();
+
+} catch (IOException e) {
+
+    for (int i = 0; i < reservationCount; i++) {
+
+        if (reservations[i].getReservationId().equals(reservationId)) {
+
+            reservations[i] = original;
+            break;
+        }
+    }
+
+    throw e;
+}
+
+return r;
+}
+public void save() throws IOException {
+
+    String[] records = new String[reservationCount];
+
+    for (int i = 0; i < reservationCount; i++) {
+
+        Reservation r = reservations[i];
+
+        String collectedAt = "";
+
+        if (r.getCollectedAt() != null) {
+            collectedAt = r.getCollectedAt().toString();
+        }
+
+        records[i] = r.getReservationId() + "|"
+                + r.getStudentId() + "|"
+                + r.getFoodId() + "|"
+                + r.getCafeteriaId() + "|"
+                + r.getQuantity() + "|"
+                + r.getOriginalUnitPriceCents() + "|"
+                + r.getReservedUnitPriceCents() + "|"
+                + r.getReservedAt() + "|"
+                + r.getCollectionDeadline() + "|"
+                + collectedAt + "|"
+                + r.getStatus();
+    }
+
+    FileManager.writeLines(
+            RESERVATION_FILE,
+            records,
+            reservationCount
+    );
+}
+public void load() throws IOException {
+
+    FileManager.ensureFileExists(RESERVATION_FILE);
+
+    String[] records = FileManager.readLines(
+            RESERVATION_FILE,
+            reservations.length
+    );
+
+    Reservation[] loaded = new Reservation[reservations.length];
+
+    int count = 0;
+
+    for (int i = 0; i < records.length; i++) {
+
+        String[] parts = records[i].split("\\|", -1);
+
+        if (parts.length != 11) {
+
+            throw new IOException(
+                    "Invalid reservation record at line " + (i + 1));
+        }
+
+        try {
+
+            String reservationId = parts[0];
+            String studentId = parts[1];
+            String foodId = parts[2];
+            String cafeteriaId = parts[3];
+
+            int quantity = Integer.parseInt(parts[4]);
+
+            long originalUnitPriceCents = Long.parseLong(parts[5]);
+            long reservedUnitPriceCents = Long.parseLong(parts[6]);
+
+            LocalDateTime reservedAt =
+                    LocalDateTime.parse(parts[7]);
+
+            LocalDateTime collectionDeadline =
+                    LocalDateTime.parse(parts[8]);
+
+            LocalDateTime collectedAt = null;
+
+            if (!parts[9].isEmpty()) {
+                collectedAt = LocalDateTime.parse(parts[9]);
+            }
+
+            ReservationStatus status =
+                    ReservationStatus.valueOf(parts[10]);
+
+            Reservation r = new Reservation(
+                    reservationId,
+                    studentId,
+                    foodId,
+                    cafeteriaId,
+                    quantity,
+                    originalUnitPriceCents,
+                    reservedUnitPriceCents,
+                    reservedAt,
+                    collectionDeadline,
+                    collectedAt,
+                    status
+            );
+
+            loaded[count] = r;
+            count++;
+
+        } catch (RuntimeException e) {
+
+            throw new IOException(
+                    "Invalid reservation at line " + (i + 1), e);
+        }
+    }
+
+    reservations = loaded;
+    reservationCount = count;
 }
 }
