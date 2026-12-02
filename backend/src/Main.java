@@ -9,6 +9,10 @@ import api.AuthHandler;
 import api.UserHandler;
 import api.AdminHandler;
 
+import service.NotificationService;
+import api.NotificationHandler;
+
+
 public class Main {
 
     public static void main(String[] args) throws Exception {
@@ -18,6 +22,10 @@ public class Main {
 
         // Create one shared UserService
         UserService userService = new UserService();
+        NotificationService notificationService =
+        new NotificationService();
+
+        notificationService.load();
 
         // Authentication API
         server.createContext(
@@ -37,6 +45,14 @@ public class Main {
                 new AdminHandler(userService)
         );
 
+        // Notification API
+        server.createContext(
+        "/api/notifications",
+        new NotificationHandler(
+                userService,
+                notificationService)
+        );
+ 
         // Hello test API
         server.createContext("/api/hello", exchange -> {
 

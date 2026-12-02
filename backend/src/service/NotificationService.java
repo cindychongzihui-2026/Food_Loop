@@ -138,9 +138,6 @@ public void markRead(User actor, String notificationId)
 }
 public void save() throws IOException {
 
-    System.out.println("DEBUG: save() called");
-    System.out.println("DEBUG: Count = " + notificationCount);
-
     String[] records = new String[notificationCount];
 
     for (int i = 0; i < notificationCount; i++) {
