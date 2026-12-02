@@ -5,11 +5,13 @@ function Dashboard({
   onLogout,
   onEditProfile,
   onChangePassword,
-  onViewReservations
+  onViewReservations,
+  onViewNotifications
 }) {
   return (
     <main className="dashboard-page">
       <section className="dashboard-card">
+
         <div className="dashboard-logo">FoodLoop</div>
 
         <h1>Welcome, {user?.name || "User"}!</h1>
@@ -28,6 +30,10 @@ function Dashboard({
           {user?.role === "CAFETERIA"
             ? "Incoming Reservations"
             : "My Reservations"}
+        </button>
+
+        <button onClick={onViewNotifications}>
+          Notifications
         </button>
 
         <button onClick={onEditProfile}>
