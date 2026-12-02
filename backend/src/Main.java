@@ -8,6 +8,7 @@ import service.UserService;
 import api.AuthHandler;
 import api.UserHandler;
 import api.AdminHandler;
+import api.ReservationHandler;
 
 import service.NotificationService;
 import api.NotificationHandler;
@@ -55,6 +56,9 @@ public class Main {
                 userService,
                 notificationService)
         );
+
+        server.createContext("/api/reservations",
+        new ReservationHandler(userService, reservationService));
  
         // Hello test API
         server.createContext("/api/hello", exchange -> {
