@@ -1,3 +1,4 @@
+
 package exception;
 
 public class StorageFullException extends Exception {
@@ -6,3 +7,5 @@ public class StorageFullException extends Exception {
         super(message);
     }
 }
+
+

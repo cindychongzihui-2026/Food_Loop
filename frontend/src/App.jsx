@@ -1,33 +1,112 @@
-
-import { useEffect, useState } from "react";
+﻿
+import { useState, useEffect } from "react";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
+import ChangePassword from "./pages/ChangePassword";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import { logout, getToken, getCurrentUser, clearToken } from "./services/api";
 
 function App() {
-
-  const [message, setMessage] = useState("Connecting...");
+  const [currentPage, setCurrentPage] = useState("login");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/hello")
-      .then(response => {
-        if (!response.ok) {
-          throw new Error("Request failed");
-        }
-        return response.json();
-      })
-      .then(data => setMessage(data.message))
-      .catch(() => setMessage("Backend connection failed"));
+    async function checkLoginStatus() {
+      const token = getToken();
+
+      if (!token) {
+        setCheckingAuth(false);
+        return;
+      }
+
+      try {
+        const user = await getCurrentUser();
+        setCurrentUser(user);
+        setCurrentPage("dashboard");
+      } catch (error) {
+        clearToken();
+        setCurrentUser(null);
+        setCurrentPage("login");
+      } finally {
+        setCheckingAuth(false);
+      }
+    }
+
+    checkLoginStatus();
   }, []);
 
+  function handleLoginSuccess(user) {
+    setCurrentUser(user);
+    setCurrentPage("dashboard");
+  }
+
+  function handleProfileUpdate(updatedUser) {
+    setCurrentUser(updatedUser);
+    setCurrentPage("dashboard");
+  }
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      clearToken();
+      setCurrentUser(null);
+      setCurrentPage("login");
+    }
+  }
+
+  if (checkingAuth) {
+    return <p>Checking login status...</p>;
+  }
+
   return (
-    <div style={{
-      textAlign: "center",
-      marginTop: "100px"
-    }}>
-      <h1>FoodLoop</h1>
+    <>
+      {currentPage === "login" && (
+        <Login
+          onGoToRegister={() => setCurrentPage("register")}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      )}
 
-      <p>Save Food. Save Money. Save the Planet.</p>
+      {currentPage === "register" && (
+        <Register onBackToLogin={() => setCurrentPage("login")} />
+      )}
 
-      <h2>{message}</h2>
-    </div>
+      {currentPage === "dashboard" && currentUser?.role === "ADMIN" && (
+        <AdminDashboard
+          user={currentUser}
+          onLogout={handleLogout}
+        />
+      )}
+
+      {currentPage === "dashboard" && currentUser?.role !== "ADMIN" && (
+        <Dashboard
+          user={currentUser}
+          onLogout={handleLogout}
+          onEditProfile={() => setCurrentPage("profile")}
+          onChangePassword={() => setCurrentPage("changePassword")}
+        />
+      )}
+
+      {currentPage === "profile" && currentUser && (
+        <Profile
+          user={currentUser}
+          onBack={() => setCurrentPage("dashboard")}
+          onProfileUpdate={handleProfileUpdate}
+        />
+      )}
+
+      {currentPage === "changePassword" && currentUser && (
+        <ChangePassword
+          onBack={() => setCurrentPage("dashboard")}
+        />
+      )}
+    </>
   );
 }
 

@@ -1,7 +1,13 @@
+
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.io.OutputStream;
+
+import service.UserService;
+import api.AuthHandler;
+import api.UserHandler;
+import api.AdminHandler;
 
 public class Main {
 
@@ -10,20 +16,41 @@ public class Main {
         HttpServer server = HttpServer.create(
                 new InetSocketAddress("localhost", 8080), 0);
 
+        // Create one shared UserService
+        UserService userService = new UserService();
+
+        // Authentication API
+        server.createContext(
+                "/api/auth",
+                new AuthHandler(userService)
+        );
+
+        // User API
+        server.createContext(
+                "/api/users",
+                new UserHandler(userService)
+        );
+
+        // Admin API
+        server.createContext(
+                "/api/admin/users",
+                new AdminHandler(userService)
+        );
+
+        // Hello test API
         server.createContext("/api/hello", exchange -> {
 
             String response =
-                "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
+                    "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
 
-            byte[] data = response.getBytes(
-                    StandardCharsets.UTF_8);
-
-            exchange.getResponseHeaders().set(
-                "Content-Type", "application/json");
+            byte[] data = response.getBytes(StandardCharsets.UTF_8);
 
             exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Origin",
-                "http://localhost:5173");
+                    "Content-Type", "application/json");
+
+            exchange.getResponseHeaders().set(
+                    "Access-Control-Allow-Origin",
+                    "http://localhost:5173");
 
             exchange.sendResponseHeaders(200, data.length);
 
@@ -35,6 +62,7 @@ public class Main {
         server.start();
 
         System.out.println(
-            "FoodLoop backend running on port 8080");
+                "FoodLoop backend running on port 8080");
     }
 }
+

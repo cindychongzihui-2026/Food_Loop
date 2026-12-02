@@ -1,0 +1,163 @@
+﻿
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background-color: #F5F1E8;
+  font-family: Arial, sans-serif;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 42px 36px;
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(52, 78, 65, 0.10);
+  text-align: center;
+}
+
+.login-logo {
+  color: #344E41;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.login-tagline {
+  margin-top: 8px;
+  margin-bottom: 36px;
+  color: #82917A;
+  font-size: 13px;
+}
+
+.login-card h1 {
+  margin-bottom: 8px;
+  color: #344E41;
+  font-size: 27px;
+}
+
+.login-description {
+  margin-bottom: 28px;
+  color: #777777;
+  font-size: 14px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.login-card label {
+  margin-bottom: 8px;
+  color: #344E41;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #DAD7CD;
+  border-radius: 9px;
+  background-color: #FAFAF7;
+  color: #344E41;
+  font-size: 14px;
+  outline: none;
+}
+
+.login-card input:focus {
+  border-color: #A3B18A;
+  box-shadow: 0 0 0 3px rgba(163, 177, 138, 0.18);
+}
+
+.login-card button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 9px;
+  background-color: #344E41;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.login-card button:hover {
+  background-color: #263B31;
+}
+
+.login-card button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-error {
+  margin: 0 0 15px;
+  color: #C0392B;
+  font-size: 13px;
+}
+
+.login-success {
+  margin: 0 0 15px;
+  color: #3F7D50;
+  font-size: 13px;
+}
+
+.register-link {
+  margin-top: 25px;
+  color: #777777;
+  font-size: 13px;
+}
+
+.register-link span {
+  color: #344E41;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-link span:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 35px 24px;
+  }
+}
+
+/* Show / Hide Password */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  padding-right: 65px;
+}
+
+.login-card .password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  height: calc(100% - 20px);
+  background: transparent;
+  color: #82917A;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card .password-toggle:hover {
+  background: transparent;
+  color: #344E41;
+}

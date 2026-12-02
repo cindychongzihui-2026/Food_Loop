@@ -1,9 +1,9 @@
-
 # Java compiled files
 *.class
 /backend/out/
 
 # Local backend data and testing
+/data/
 /backend/data/
 /backend/test-run/
 /backend/src/data/
@@ -14,6 +14,18 @@
 
 # Temporary preview backup
 /frontend/App.preview-backup.txt
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
 
 # Environment variables
 .env
