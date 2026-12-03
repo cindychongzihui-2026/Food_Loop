@@ -248,7 +248,7 @@ function ReservationPage({
                   {role === "STUDENT" && (
                     <button
                       className="cancel-button"
-                      disabled
+                      disabled={cancellingId !== null}
                       onClick={() =>
                         handleCancel(reservation.reservationId)
                       }
