@@ -1,4 +1,3 @@
-
 package model;
 
 import java.time.LocalDateTime;
@@ -21,14 +20,56 @@ public class FoodItem {
     private boolean active;
 
     public FoodItem(String foodId, String cafeteriaId,
-                    String foodName, String description,
-                    String category, long originalPriceCents,
-                    long discountedPriceCents,
-                    int initialQuantity, int availableQuantity,
-                    LocalDateTime preparedAt,
-                    LocalDateTime collectionDeadline,
-                    String allergens, String dietaryInfo,
-                    boolean active) {
+            String foodName, String description, String category,
+            long originalPriceCents, long discountedPriceCents,
+            int initialQuantity, int availableQuantity,
+            LocalDateTime preparedAt, LocalDateTime collectionDeadline,
+            String allergens, String dietaryInfo, boolean active) {
+
+        validateText(foodId, "Food ID", false);
+        validateText(cafeteriaId, "Cafeteria ID", false);
+        validateText(foodName, "Food name", false);
+        validateText(description, "Description", true);
+        validateText(category, "Category", false);
+        validateText(allergens, "Allergens", true);
+        validateText(dietaryInfo, "Dietary information", true);
+
+        if (originalPriceCents < 0 || discountedPriceCents < 0) {
+            throw new IllegalArgumentException(
+                "Prices cannot be negative."
+            );
+        }
+
+        if (discountedPriceCents > originalPriceCents) {
+            throw new IllegalArgumentException(
+                "Discounted price cannot exceed original price."
+            );
+        }
+
+        if (initialQuantity <= 0) {
+            throw new IllegalArgumentException(
+                "Initial quantity must be greater than zero."
+            );
+        }
+
+        if (availableQuantity < 0 ||
+                availableQuantity > initialQuantity) {
+            throw new IllegalArgumentException(
+                "Invalid available quantity."
+            );
+        }
+
+        if (preparedAt == null || collectionDeadline == null) {
+            throw new IllegalArgumentException(
+                "Food dates cannot be empty."
+            );
+        }
+
+        if (!collectionDeadline.isAfter(preparedAt)) {
+            throw new IllegalArgumentException(
+                "Collection deadline must be after preparation time."
+            );
+        }
 
         this.foodId = foodId;
         this.cafeteriaId = cafeteriaId;
@@ -44,6 +85,24 @@ public class FoodItem {
         this.allergens = allergens;
         this.dietaryInfo = dietaryInfo;
         this.active = active;
+    }
+
+    private void validateText(String value, String fieldName,
+            boolean allowEmpty) {
+
+        if (value == null || (!allowEmpty && value.trim().isEmpty())) {
+            throw new IllegalArgumentException(
+                fieldName + " cannot be empty."
+            );
+        }
+
+        if (value.contains("|") ||
+                value.contains("\n") ||
+                value.contains("\r")) {
+            throw new IllegalArgumentException(
+                fieldName + " contains invalid characters."
+            );
+        }
     }
 
     public String getFoodId() {
@@ -111,17 +170,23 @@ public class FoodItem {
     }
 
     public void reduceStock(int quantity) {
+
         if (quantity <= 0 || quantity > availableQuantity) {
-            throw new IllegalArgumentException("Invalid stock reduction.");
+            throw new IllegalArgumentException(
+                "Invalid stock reduction."
+            );
         }
 
         availableQuantity -= quantity;
     }
 
     public void restoreStock(int quantity) {
+
         if (quantity <= 0 ||
-            quantity > initialQuantity - availableQuantity) {
-            throw new IllegalArgumentException("Invalid stock restoration.");
+                quantity > initialQuantity - availableQuantity) {
+            throw new IllegalArgumentException(
+                "Invalid stock restoration."
+            );
         }
 
         availableQuantity += quantity;
