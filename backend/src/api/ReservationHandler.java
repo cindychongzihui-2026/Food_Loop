@@ -20,6 +20,9 @@ import model.Reservation;
 
 import exception.InvalidLoginException;
 import exception.InvalidReservationException;
+import exception.InvalidQuantityException;
+import exception.InsufficientStockException;
+import exception.StorageFullException;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -65,6 +68,16 @@ public class ReservationHandler implements HttpHandler {
 
                                 handleGetReservations(exchange);
 
+                        } else if (path.equals("/api/reservations")
+                                        && method.equalsIgnoreCase("POST")) {
+
+                                handleCreateReservation(exchange);
+
+                        } else if (path.matches("/api/reservations/[^/]+/cancel")
+                                        && method.equalsIgnoreCase("POST")) {
+
+                                handleCancel(exchange);
+
                         } else if (path.matches("/api/reservations/[^/]+/collect")
                                         && method.equalsIgnoreCase("POST")) {
 
@@ -75,11 +88,25 @@ public class ReservationHandler implements HttpHandler {
                                 sendError(exchange, 404,
                                                 "NOT_FOUND", "Endpoint not found.");
                         }
-
                 } catch (InvalidLoginException e) {
 
                         sendError(exchange, 401,
                                         "UNAUTHORIZED", e.getMessage());
+
+                } catch (InvalidQuantityException e) {
+
+                        sendError(exchange, 400,
+                                        "INVALID_QUANTITY", e.getMessage());
+
+                } catch (InsufficientStockException e) {
+
+                        sendError(exchange, 409,
+                                        "INSUFFICIENT_STOCK", e.getMessage());
+
+                } catch (StorageFullException e) {
+
+                        sendError(exchange, 409,
+                                        "STORAGE_FULL", e.getMessage());
 
                 } catch (InvalidReservationException e) {
 
@@ -96,12 +123,21 @@ public class ReservationHandler implements HttpHandler {
                         sendError(exchange, 400,
                                         "INVALID_INPUT", e.getMessage());
 
+                } catch (IOException e) {
+
+                        e.printStackTrace();
+
+                        sendError(exchange, 500,
+                                        "INTERNAL_ERROR",
+                                        "Unable to complete the request.");
+
                 } catch (Exception e) {
 
                         e.printStackTrace();
 
                         sendError(exchange, 500,
-                                        "INTERNAL_ERROR", "Internal server error.");
+                                        "INTERNAL_ERROR",
+                                        "Internal server error.");
                 }
         }
 
@@ -126,6 +162,101 @@ public class ReservationHandler implements HttpHandler {
 
                 response.add("data", result);
 
+                sendResponse(exchange, 200, response);
+        }
+
+        // Create a new food reservation
+        private void handleCreateReservation(HttpExchange exchange)
+                        throws IOException,
+                        InvalidLoginException,
+                        InvalidReservationException,
+                        InvalidQuantityException,
+                        InsufficientStockException,
+                        StorageFullException {
+
+                // 1. Authenticate current user
+                User user = getAuthenticatedUser(exchange);
+
+                // 2. Only students can reserve food
+                if (!user.getRole().equals("STUDENT")) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only students can reserve food.");
+
+                        return;
+                }
+
+                // 3. Read and validate JSON request
+                JsonObject body = readJson(exchange);
+
+                String foodId = getFoodId(body);
+
+                int quantity = getQuantity(body);
+
+                // 4. Create reservation through Java service
+                Reservation reservation = reservationService.reserve(
+                                user, foodId, quantity);
+
+                // 5. Prepare JSON response
+                JsonObject response = new JsonObject();
+
+                response.add("data", toJson(reservation));
+
+                // 6. Return successful creation response
+                sendResponse(exchange, 201, response);
+        }
+
+        // Cancel an existing reservation
+        private void handleCancel(HttpExchange exchange)
+                        throws IOException,
+                        InvalidLoginException,
+                        InvalidReservationException {
+
+                // 1. Authenticate current user
+                User user = getAuthenticatedUser(exchange);
+
+                // 2. Only students can cancel reservations
+                if (!user.getRole().equals("STUDENT")) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only students can cancel reservations.");
+
+                        return;
+                }
+
+                // 3. Extract reservation ID from URL
+                String path = exchange.getRequestURI().getPath();
+
+                String[] parts = path.split("/");
+
+                String reservationId = parts[3];
+
+                // 4. Find reservation
+                Reservation reservation = reservationService.findById(reservationId);
+
+                // 5. Check reservation ownership
+                if (reservation == null
+                                || !reservation.getStudentId()
+                                                .equals(user.getUserId())) {
+
+                        sendError(exchange, 404,
+                                        "NOT_FOUND",
+                                        "Reservation not found.");
+
+                        return;
+                }
+
+                // 6. Cancel through Java service
+                Reservation cancelled = reservationService.cancel(user, reservationId);
+
+                // 7. Prepare JSON response
+                JsonObject response = new JsonObject();
+
+                response.add("data", toJson(cancelled));
+
+                // 8. Return successful cancellation response
                 sendResponse(exchange, 200, response);
         }
 
