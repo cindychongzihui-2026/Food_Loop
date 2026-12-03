@@ -227,6 +227,9 @@ public class ReservationService {
         // 1. Validate student
         validateStudent(actor);
 
+        // Update expired reservations
+        expireDue();
+
         // 2. Validate quantity
         if (quantity <= 0) {
 
@@ -309,6 +312,12 @@ public class ReservationService {
     public synchronized Reservation cancel(
             User actor, String reservationId)
             throws InvalidReservationException, IOException {
+
+        // Validate student before updating reservations
+        validateStudent(actor);
+
+        // Update expired reservations
+        expireDue();
 
         // 1. Validate cancellation request
         Reservation r = validateCancellation(

@@ -33,6 +33,7 @@ public class Main {
                 ReservationService reservationService = new ReservationService(foodService, notificationService);
 
                 reservationService.load();
+                reservationService.expireDue();
 
                 // Authentication API
                 server.createContext(

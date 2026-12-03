@@ -139,6 +139,10 @@ public class ReservationReliabilityTest {
                         .isExpired(),
                 "Reservation deadline has passed");
 
+        int studentNotificationsBeforeExpiry = notificationService.listFor(studentA).length;
+
+        int cafeNotificationsBeforeExpiry = notificationService.listFor(cafe).length;
+
         try {
 
             reservationService.cancel(
@@ -151,12 +155,18 @@ public class ReservationReliabilityTest {
             check(true, "Overdue cancellation rejected");
         }
 
-        reservationService.expireDue();
-
         check(
                 reservationService.findById(reservationId)
                         .getStatus() == ReservationStatus.EXPIRED,
-                "Reservation status becomes EXPIRED");
+                "Cancellation automatically expires overdue reservation");
+
+        check(
+                notificationService.listFor(studentA).length == studentNotificationsBeforeExpiry,
+                "Expiry does not notify student");
+
+        check(
+                notificationService.listFor(cafe).length == cafeNotificationsBeforeExpiry,
+                "Expiry does not notify cafeteria");
 
         check(
                 foodService.findById(foodId)
@@ -188,6 +198,114 @@ public class ReservationReliabilityTest {
                 reservationService.findById(reservationId)
                         .getStatus() == ReservationStatus.EXPIRED,
                 "Expired status persisted correctly");
+
+        System.out.println(
+                "\n=== E2: AUTOMATIC EXPIRY DURING RESERVATION ===");
+
+        // Create another food listing
+        FoodItem expiryFood = createFood(
+                foodService, cafe, "Fried Rice", 10);
+
+        String expiryFoodId = expiryFood.getFoodId();
+
+        // Create an initial reservation
+        Reservation overdueReservation = reservationService.reserve(
+                studentA, expiryFoodId, 3);
+
+        String overdueId = overdueReservation.getReservationId();
+
+        // Simulate an overdue reservation
+        LocalDateTime overdueDeadline = LocalDateTime.now().minusHours(1);
+
+        LocalDateTime overdueReservedAt = overdueDeadline.minusHours(1);
+
+        String overdueRecord = overdueId + "|"
+                + studentA.getUserId() + "|"
+                + expiryFoodId + "|"
+                + cafe.getUserId() + "|"
+                + "3|800|400|"
+                + overdueReservedAt + "|"
+                + overdueDeadline + "||RESERVED";
+
+        // Replace only the target reservation record
+        Path reservationPath = Path.of("data", "reservations.txt");
+
+        String reservationData = Files.readString(reservationPath);
+
+        String[] records = reservationData.split("\\R");
+
+        for (int i = 0; i < records.length; i++) {
+
+            if (records[i].startsWith(overdueId + "|")) {
+
+                records[i] = overdueRecord;
+            }
+        }
+
+        Files.writeString(
+                reservationPath,
+                String.join(System.lineSeparator(), records)
+                        + System.lineSeparator());
+
+        reservationService.load();
+
+        check(
+                reservationService.findById(overdueId)
+                        .getStatus() == ReservationStatus.RESERVED,
+                "Overdue reservation initially remains RESERVED");
+
+        check(
+                reservationService.findById(overdueId).isExpired(),
+                "Reservation deadline has passed");
+
+        int e2StudentABefore = notificationService.listFor(studentA).length;
+
+        int e2StudentBBefore = notificationService.listFor(studentB).length;
+
+        int e2CafeBefore = notificationService.listFor(cafe).length;
+
+        // Create a new reservation without manually calling expireDue()
+        Reservation newReservation = reservationService.reserve(
+                studentB, expiryFoodId, 2);
+
+        check(
+                reservationService.findById(overdueId)
+                        .getStatus() == ReservationStatus.EXPIRED,
+                "New reservation automatically expires overdue reservation");
+
+        check(
+                newReservation.getStatus() == ReservationStatus.RESERVED,
+                "New reservation succeeds");
+
+        check(
+                foodService.findById(expiryFoodId)
+                        .getAvailableQuantity() == 5,
+                "Expired stock not restored and new stock deducted");
+
+        check(
+                notificationService.listFor(studentA).length == e2StudentABefore,
+                "Expiry does not notify original student");
+
+        check(
+                notificationService.listFor(studentB).length == e2StudentBBefore + 1,
+                "New student receives reservation notification");
+
+        check(
+                notificationService.listFor(cafe).length == e2CafeBefore + 1,
+                "Cafeteria receives only new reservation notification");
+
+        reservationService.load();
+
+        check(
+                reservationService.findById(overdueId)
+                        .getStatus() == ReservationStatus.EXPIRED,
+                "Automatic expiry persisted correctly");
+
+        check(
+                reservationService.findById(
+                        newReservation.getReservationId())
+                        .getStatus() == ReservationStatus.RESERVED,
+                "New reservation persisted correctly");
 
         System.out.println(
                 "\n=== T1: SIMULTANEOUS RESERVATIONS ===");
