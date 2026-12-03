@@ -143,6 +143,25 @@ export async function collectReservation(reservationId) {
   );
 }
 
+export function createReservation(foodId, quantity) {
+  return request("/reservations", {
+    method: "POST",
+    body: JSON.stringify({
+      foodId: foodId,
+      quantity: quantity
+    })
+  });
+}
+
+export function cancelReservation(reservationId) {
+  return request(
+    `/reservations/${encodeURIComponent(reservationId)}/cancel`,
+    {
+      method: "POST"
+    }
+  );
+}
+
 // Notification APIs
 export async function getNotifications() {
   return request("/notifications");

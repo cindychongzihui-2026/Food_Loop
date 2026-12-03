@@ -4,11 +4,18 @@ package service;
 import model.Reservation;
 import model.ReservationStatus;
 import model.User;
+import model.FoodItem;
+
 import exception.InvalidReservationException;
 import exception.StorageFullException;
+import exception.InvalidQuantityException;
+import exception.InsufficientStockException;
+
 import util.FileManager;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class ReservationService {
 
@@ -23,6 +30,172 @@ public class ReservationService {
     public ReservationService(NotificationService notificationService) {
 
         this.notificationService = notificationService;
+    }
+
+    private void validateStudent(User actor)
+            throws InvalidReservationException {
+
+        if (actor == null || !actor.isActive()
+                || !actor.getRole().equals("STUDENT")) {
+
+            throw new InvalidReservationException(
+                    "Only active students can perform this operation.");
+        }
+    }
+
+    private void validateFood(FoodItem food, int quantity)
+            throws InvalidReservationException,
+            InvalidQuantityException,
+            InsufficientStockException {
+
+        if (quantity <= 0) {
+
+            throw new InvalidQuantityException(
+                    "Reservation quantity must be greater than zero.");
+        }
+
+        if (food == null) {
+
+            throw new InvalidReservationException(
+                    "Food item not found.");
+        }
+
+        if (!food.isActive()) {
+
+            throw new InvalidReservationException(
+                    "This food listing is inactive.");
+        }
+
+        if (food.isExpired()) {
+
+            throw new InvalidReservationException(
+                    "The collection deadline has passed.");
+        }
+
+        if (quantity > food.getAvailableQuantity()) {
+
+            throw new InsufficientStockException(
+                    "Not enough food stock available.");
+        }
+    }
+
+    private void checkCapacity()
+            throws StorageFullException {
+
+        if (reservationCount >= reservations.length) {
+
+            throw new StorageFullException(
+                    "Reservation storage is full.");
+        }
+    }
+
+    private String generateReservationId() {
+
+        String reservationId;
+
+        do {
+
+            reservationId = "R-" + UUID.randomUUID().toString();
+
+        } while (findById(reservationId) != null);
+
+        return reservationId;
+    }
+
+    private Reservation createReservation(
+            User actor, FoodItem food, int quantity) {
+
+        return new Reservation(
+                generateReservationId(),
+                actor.getUserId(),
+                food.getFoodId(),
+                food.getCafeteriaId(),
+                quantity,
+                food.getOriginalPriceCents(),
+                food.getDiscountedPriceCents(),
+                LocalDateTime.now(),
+                food.getCollectionDeadline(),
+                null,
+                ReservationStatus.RESERVED);
+    }
+
+    private Reservation validateCancellation(
+            User actor, String reservationId)
+            throws InvalidReservationException {
+
+        validateStudent(actor);
+
+        Reservation r = findById(reservationId);
+
+        if (r == null) {
+
+            throw new InvalidReservationException(
+                    "Reservation not found.");
+        }
+
+        if (!r.getStudentId().equals(actor.getUserId())) {
+
+            throw new InvalidReservationException(
+                    "This reservation does not belong to you.");
+        }
+
+        if (r.getStatus() != ReservationStatus.RESERVED) {
+
+            throw new InvalidReservationException(
+                    "This reservation cannot be cancelled.");
+        }
+
+        if (r.isExpired()) {
+
+            throw new InvalidReservationException(
+                    "Collection deadline has passed.");
+        }
+
+        return r;
+    }
+
+    private void sendNotification(String userId, String message) {
+
+        try {
+
+            notificationService.add(userId, message);
+
+        } catch (StorageFullException | IOException
+                | IllegalArgumentException e) {
+
+            System.err.println(
+                    "Failed to send notification: "
+                            + e.getMessage());
+        }
+    }
+
+    private void notifyReservationCreated(Reservation r) {
+
+        sendNotification(
+                r.getStudentId(),
+                "Your reservation " + r.getReservationId()
+                        + " has been created successfully. "
+                        + "Please collect your food before the deadline.");
+
+        sendNotification(
+                r.getCafeteriaId(),
+                "A student has made a new reservation "
+                        + r.getReservationId()
+                        + " for " + r.getQuantity() + " portion(s).");
+    }
+
+    private void notifyReservationCancelled(Reservation r) {
+
+        sendNotification(
+                r.getStudentId(),
+                "Your reservation " + r.getReservationId()
+                        + " has been cancelled successfully.");
+
+        sendNotification(
+                r.getCafeteriaId(),
+                "Reservation " + r.getReservationId()
+                        + " for " + r.getQuantity()
+                        + " portion(s) has been cancelled by the student.");
     }
 
     public Reservation findById(String reservationId) {
@@ -118,8 +291,7 @@ public class ReservationService {
                 r.getReservedAt(),
                 r.getCollectionDeadline(),
                 r.getCollectedAt(),
-                r.getStatus()
-        );
+                r.getStatus());
     }
 
     public void expireDue() throws IOException {
@@ -231,16 +403,15 @@ public class ReservationService {
             notificationService.add(
                     r.getStudentId(),
                     "Your reservation " + r.getReservationId()
-                    + " has been collected successfully. "
-                    + "Thank you for helping reduce food waste!"
-            );
+                            + " has been collected successfully. "
+                            + "Thank you for helping reduce food waste!");
 
         } catch (StorageFullException | IOException
                 | IllegalArgumentException e) {
 
             System.err.println(
                     "Collection succeeded, but notification failed: "
-                    + e.getMessage());
+                            + e.getMessage());
         }
 
         return r;
@@ -277,8 +448,7 @@ public class ReservationService {
         FileManager.writeLines(
                 RESERVATION_FILE,
                 records,
-                reservationCount
-        );
+                reservationCount);
     }
 
     public void load() throws IOException {
@@ -287,8 +457,7 @@ public class ReservationService {
 
         String[] records = FileManager.readLines(
                 RESERVATION_FILE,
-                reservations.length
-        );
+                reservations.length);
 
         Reservation[] loaded = new Reservation[reservations.length];
 
@@ -316,11 +485,9 @@ public class ReservationService {
                 long originalUnitPriceCents = Long.parseLong(parts[5]);
                 long reservedUnitPriceCents = Long.parseLong(parts[6]);
 
-                LocalDateTime reservedAt =
-                        LocalDateTime.parse(parts[7]);
+                LocalDateTime reservedAt = LocalDateTime.parse(parts[7]);
 
-                LocalDateTime collectionDeadline =
-                        LocalDateTime.parse(parts[8]);
+                LocalDateTime collectionDeadline = LocalDateTime.parse(parts[8]);
 
                 LocalDateTime collectedAt = null;
 
@@ -329,8 +496,7 @@ public class ReservationService {
                     collectedAt = LocalDateTime.parse(parts[9]);
                 }
 
-                ReservationStatus status =
-                        ReservationStatus.valueOf(parts[10]);
+                ReservationStatus status = ReservationStatus.valueOf(parts[10]);
 
                 Reservation r = new Reservation(
                         reservationId,
@@ -343,8 +509,7 @@ public class ReservationService {
                         reservedAt,
                         collectionDeadline,
                         collectedAt,
-                        status
-                );
+                        status);
 
                 loaded[count] = r;
                 count++;
