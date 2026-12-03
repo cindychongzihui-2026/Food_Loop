@@ -4,112 +4,108 @@ import model.Reservation;
 import service.ReservationService;
 import exception.InvalidReservationException;
 import service.NotificationService;
+import service.FoodService;
 
 public class ReservationServiceTest {
 
-    public static void main(String[] args) throws Exception {
+        public static void main(String[] args) throws Exception {
 
-        NotificationService notificationService = new NotificationService();
-        notificationService.load();
+                NotificationService notificationService = new NotificationService();
+                notificationService.load();
 
-        ReservationService service = new ReservationService(notificationService);
+                FoodService foodService = new FoodService();
 
-        service.load();
+                ReservationService service = new ReservationService(foodService, notificationService);
 
-        Student alice = new Student(
-                "U001",
-                "Alice",
-                "alice@example.com",
-                "dummy",
-                true,
-                "S001"
-        );
+                service.load();
 
-        Cafeteria cafe = new Cafeteria(
-                "C001",
-                "Cafe Owner",
-                "cafe@example.com",
-                "dummy",
-                true,
-                "Campus Cafe",
-                "UM"
-        );
+                Student alice = new Student(
+                                "U001",
+                                "Alice",
+                                "alice@example.com",
+                                "dummy",
+                                true,
+                                "S001");
 
-        // Test 1: Find reservation
-        System.out.println("TEST 1: Find Reservation");
+                Cafeteria cafe = new Cafeteria(
+                                "C001",
+                                "Cafe Owner",
+                                "cafe@example.com",
+                                "dummy",
+                                true,
+                                "Campus Cafe",
+                                "UM");
 
-        Reservation r = service.findById("R001");
+                // Test 1: Find reservation
+                System.out.println("TEST 1: Find Reservation");
 
-        System.out.println(r.getReservationId());
-        System.out.println(r.getStatus());
+                Reservation r = service.findById("R001");
 
-        // Test 2: Student reservations
-        System.out.println("\nTEST 2: Student Reservations");
+                System.out.println(r.getReservationId());
+                System.out.println(r.getStatus());
 
-        Reservation[] studentList = service.listFor(alice);
+                // Test 2: Student reservations
+                System.out.println("\nTEST 2: Student Reservations");
 
-        for (int i = 0; i < studentList.length; i++) {
+                Reservation[] studentList = service.listFor(alice);
 
-            System.out.println(
-                    studentList[i].getReservationId()
-            );
+                for (int i = 0; i < studentList.length; i++) {
+
+                        System.out.println(
+                                        studentList[i].getReservationId());
+                }
+
+                // Test 3: Cafeteria reservations
+                System.out.println("\nTEST 3: Cafeteria Reservations");
+
+                Reservation[] cafeList = service.listFor(cafe);
+
+                for (int i = 0; i < cafeList.length; i++) {
+
+                        System.out.println(
+                                        cafeList[i].getReservationId());
+                }
+
+                // Test 4: Expired reservation
+                System.out.println("\nTEST 4: Expiration");
+
+                service.expireDue();
+
+                System.out.println(
+                                service.findById("R003").getStatus());
+
+                // Test 5: Collection
+                System.out.println("\nTEST 5: Collection");
+
+                service.collect(cafe, "R001");
+
+                System.out.println(
+                                service.findById("R001").getStatus());
+
+                // Test 6: Duplicate collection
+                System.out.println("\nTEST 6: Duplicate Collection");
+
+                try {
+
+                        service.collect(cafe, "R001");
+
+                } catch (InvalidReservationException e) {
+
+                        System.out.println("Error: " + e.getMessage());
+                }
+
+                // Test 7: Collected reservations
+                System.out.println("\nTEST 7: Collected Reservations");
+
+                Reservation[] collected = service.listCollected();
+
+                for (int i = 0; i < collected.length; i++) {
+
+                        System.out.println(
+                                        collected[i].getReservationId());
+                }
+
+                // Test 8: Save changes
+                System.out.println("\nAutomatic save test completed.");
         }
-
-        // Test 3: Cafeteria reservations
-        System.out.println("\nTEST 3: Cafeteria Reservations");
-
-        Reservation[] cafeList = service.listFor(cafe);
-
-        for (int i = 0; i < cafeList.length; i++) {
-
-            System.out.println(
-                    cafeList[i].getReservationId()
-            );
-        }
-
-        // Test 4: Expired reservation
-        System.out.println("\nTEST 4: Expiration");
-
-        service.expireDue();
-
-        System.out.println(
-                service.findById("R003").getStatus()
-        );
-
-        // Test 5: Collection
-        System.out.println("\nTEST 5: Collection");
-
-        service.collect(cafe, "R001");
-
-        System.out.println(
-                service.findById("R001").getStatus()
-        );
-
-        // Test 6: Duplicate collection
-        System.out.println("\nTEST 6: Duplicate Collection");
-
-        try {
-
-            service.collect(cafe, "R001");
-
-        } catch (InvalidReservationException e) {
-
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        // Test 7: Collected reservations
-        System.out.println("\nTEST 7: Collected Reservations");
-
-        Reservation[] collected = service.listCollected();
-
-        for (int i = 0; i < collected.length; i++) {
-
-            System.out.println(
-                    collected[i].getReservationId()
-            );
-        }
-
-        // Test 8: Save changes
-       System.out.println("\nAutomatic save test completed.");
-    }
 }

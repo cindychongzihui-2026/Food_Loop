@@ -13,81 +13,76 @@ import api.ReservationHandler;
 import service.NotificationService;
 import api.NotificationHandler;
 import service.ReservationService;
-
+import service.FoodService;
 
 public class Main {
 
-    public static void main(String[] args) throws Exception {
+        public static void main(String[] args) throws Exception {
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress("localhost", 8080), 0);
+                HttpServer server = HttpServer.create(
+                                new InetSocketAddress("localhost", 8080), 0);
 
-        // Initialize shared services
-        UserService userService = new UserService();
+                // Initialize shared services
+                UserService userService = new UserService();
 
-        NotificationService notificationService = new NotificationService();
-        notificationService.load();
+                FoodService foodService = new FoodService();
 
-        ReservationService reservationService =
-              new ReservationService(notificationService);
+                NotificationService notificationService = new NotificationService();
+                notificationService.load();
 
-        reservationService.load();
-        
-        // Authentication API
-        server.createContext(
-                "/api/auth",
-                new AuthHandler(userService)
-        );
+                ReservationService reservationService = new ReservationService(foodService, notificationService);
 
-        // User API
-        server.createContext(
-                "/api/users",
-                new UserHandler(userService)
-        );
+                reservationService.load();
 
-        // Admin API
-        server.createContext(
-                "/api/admin/users",
-                new AdminHandler(userService)
-        );
+                // Authentication API
+                server.createContext(
+                                "/api/auth",
+                                new AuthHandler(userService));
 
-        // Notification API
-        server.createContext(
-        "/api/notifications",
-        new NotificationHandler(
-                userService,
-                notificationService)
-        );
+                // User API
+                server.createContext(
+                                "/api/users",
+                                new UserHandler(userService));
 
-        server.createContext("/api/reservations",
-        new ReservationHandler(userService, reservationService));
- 
-        // Hello test API
-        server.createContext("/api/hello", exchange -> {
+                // Admin API
+                server.createContext(
+                                "/api/admin/users",
+                                new AdminHandler(userService));
 
-            String response =
-                    "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
+                // Notification API
+                server.createContext(
+                                "/api/notifications",
+                                new NotificationHandler(
+                                                userService,
+                                                notificationService));
 
-            byte[] data = response.getBytes(StandardCharsets.UTF_8);
+                server.createContext("/api/reservations",
+                                new ReservationHandler(userService, reservationService));
 
-            exchange.getResponseHeaders().set(
-                    "Content-Type", "application/json");
+                // Hello test API
+                server.createContext("/api/hello", exchange -> {
 
-            exchange.getResponseHeaders().set(
-                    "Access-Control-Allow-Origin",
-                    "http://localhost:5173");
+                        String response = "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
 
-            exchange.sendResponseHeaders(200, data.length);
+                        byte[] data = response.getBytes(StandardCharsets.UTF_8);
 
-            try (OutputStream os = exchange.getResponseBody()) {
-                os.write(data);
-            }
-        });
+                        exchange.getResponseHeaders().set(
+                                        "Content-Type", "application/json");
 
-        server.start();
+                        exchange.getResponseHeaders().set(
+                                        "Access-Control-Allow-Origin",
+                                        "http://localhost:5173");
 
-        System.out.println(
-                "FoodLoop backend running on port 8080");
-    }
+                        exchange.sendResponseHeaders(200, data.length);
+
+                        try (OutputStream os = exchange.getResponseBody()) {
+                                os.write(data);
+                        }
+                });
+
+                server.start();
+
+                System.out.println(
+                                "FoodLoop backend running on port 8080");
+        }
 }
-

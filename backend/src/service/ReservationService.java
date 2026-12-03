@@ -25,10 +25,15 @@ public class ReservationService {
 
     private int reservationCount = 0;
 
+    private final FoodService foodService;
+
     private final NotificationService notificationService;
 
-    public ReservationService(NotificationService notificationService) {
+    public ReservationService(
+            FoodService foodService,
+            NotificationService notificationService) {
 
+        this.foodService = foodService;
         this.notificationService = notificationService;
     }
 

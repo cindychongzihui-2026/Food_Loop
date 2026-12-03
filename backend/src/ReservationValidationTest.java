@@ -22,6 +22,7 @@ import model.Notification;
 
 import service.ReservationService;
 import service.NotificationService;
+import service.FoodService;
 
 import exception.InvalidReservationException;
 import exception.InvalidQuantityException;
@@ -231,7 +232,9 @@ public class ReservationValidationTest {
 
         NotificationService notificationService = new NotificationService();
 
-        ReservationService service = new ReservationService(notificationService);
+        FoodService foodService = new FoodService();
+
+        ReservationService service = new ReservationService(foodService, notificationService);
 
         Student alice = new Student(
                 "U001", "Alice",
