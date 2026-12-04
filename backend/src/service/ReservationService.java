@@ -600,7 +600,15 @@ public class ReservationService {
 
         Reservation original = copyReservation(r);
 
-        r.markCollected();
+        try {
+
+            r.markCollected();
+
+        } catch (IllegalStateException e) {
+
+            throw new InvalidReservationException(
+                    e.getMessage());
+        }
 
         try {
 

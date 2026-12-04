@@ -4,6 +4,8 @@ package api;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.GsonBuilder;
+import com.google.gson.Strictness;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -23,223 +25,227 @@ import java.nio.charset.StandardCharsets;
 
 public class NotificationHandler implements HttpHandler {
 
-    private final UserService userService;
-    private final NotificationService notificationService;
-    private final Gson gson = new Gson();
+        private final UserService userService;
+        private final NotificationService notificationService;
+        private final Gson gson = new GsonBuilder()
+                        .serializeNulls()
+                        .setStrictness(Strictness.STRICT)
+                        .create();
 
-    public NotificationHandler(
-            UserService userService,
-            NotificationService notificationService) {
+        public NotificationHandler(
+                        UserService userService,
+                        NotificationService notificationService) {
 
-        this.userService = userService;
-        this.notificationService = notificationService;
-    }
-
-    @Override
-    public void handle(HttpExchange exchange) throws IOException {
-
-        addCorsHeaders(exchange);
-
-        if (exchange.getRequestMethod().equalsIgnoreCase("OPTIONS")) {
-            exchange.sendResponseHeaders(204, -1);
-            exchange.close();
-            return;
+                this.userService = userService;
+                this.notificationService = notificationService;
         }
 
-        try {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
 
-            String path = exchange.getRequestURI().getPath();
-            String method = exchange.getRequestMethod();
+                addCorsHeaders(exchange);
 
-            if (path.equals("/api/notifications")
-                    && method.equalsIgnoreCase("GET")) {
+                if (exchange.getRequestMethod().equalsIgnoreCase("OPTIONS")) {
+                        exchange.sendResponseHeaders(204, -1);
+                        exchange.close();
+                        return;
+                }
 
-                handleGetNotifications(exchange);
+                try {
 
-            } else if (path.matches("/api/notifications/[^/]+/read")
-                    && method.equalsIgnoreCase("PATCH")) {
+                        String path = exchange.getRequestURI().getPath();
+                        String method = exchange.getRequestMethod();
 
-                handleMarkRead(exchange);
+                        if (path.equals("/api/notifications")
+                                        && method.equalsIgnoreCase("GET")) {
 
-            } else {
+                                handleGetNotifications(exchange);
 
-                sendError(exchange, 404,
-                        "NOT_FOUND", "Endpoint not found.");
-            }
+                        } else if (path.matches("/api/notifications/[^/]+/read")
+                                        && method.equalsIgnoreCase("PATCH")) {
 
-        } catch (InvalidLoginException e) {
+                                handleMarkRead(exchange);
 
-            sendError(exchange, 401,
-                    "UNAUTHORIZED", e.getMessage());
+                        } else {
 
-        } catch (InvalidReservationException e) {
+                                sendError(exchange, 404,
+                                                "NOT_FOUND", "Endpoint not found.");
+                        }
 
-            sendError(exchange, 404,
-                    "NOT_FOUND", "Notification not found.");
+                } catch (InvalidLoginException e) {
 
-        } catch (IllegalArgumentException e) {
+                        sendError(exchange, 401,
+                                        "UNAUTHORIZED", e.getMessage());
 
-            sendError(exchange, 400,
-                    "INVALID_INPUT", e.getMessage());
+                } catch (InvalidReservationException e) {
 
-        } catch (Exception e) {
+                        sendError(exchange, 404,
+                                        "NOT_FOUND", "Notification not found.");
 
-            e.printStackTrace();
+                } catch (IllegalArgumentException e) {
 
-            sendError(exchange, 500,
-                    "INTERNAL_ERROR", "Internal server error.");
-        }
-    }
+                        sendError(exchange, 400,
+                                        "INVALID_INPUT", e.getMessage());
 
-    // Get all notifications belonging to the current user
-    private void handleGetNotifications(HttpExchange exchange)
-            throws IOException, InvalidLoginException {
+                } catch (Exception e) {
 
-        User user = getAuthenticatedUser(exchange);
+                        e.printStackTrace();
 
-        Notification[] notifications =
-                notificationService.listFor(user);
-
-        JsonArray result = new JsonArray();
-
-        for (int i = 0; i < notifications.length; i++) {
-            result.add(toJson(notifications[i]));
+                        sendError(exchange, 500,
+                                        "INTERNAL_ERROR", "Internal server error.");
+                }
         }
 
-        JsonObject response = new JsonObject();
-        response.add("data", result);
+        // Get all notifications belonging to the current user
+        private void handleGetNotifications(HttpExchange exchange)
+                        throws IOException, InvalidLoginException {
 
-        sendResponse(exchange, 200, response);
-    }
+                User user = getAuthenticatedUser(exchange);
 
-    // Mark a notification as read
-    private void handleMarkRead(HttpExchange exchange)
-            throws IOException, InvalidLoginException,
-            InvalidReservationException {
+                Notification[] notifications = notificationService.listFor(user);
 
-        User user = getAuthenticatedUser(exchange);
+                JsonArray result = new JsonArray();
 
-        String path = exchange.getRequestURI().getPath();
-        String[] parts = path.split("/");
-
-        String notificationId = parts[3];
-
-        notificationService.markRead(user, notificationId);
-
-        Notification[] notifications =
-                notificationService.listFor(user);
-
-        for (int i = 0; i < notifications.length; i++) {
-
-            if (notifications[i].getNotificationId()
-                    .equals(notificationId)) {
+                for (int i = 0; i < notifications.length; i++) {
+                        result.add(toJson(notifications[i]));
+                }
 
                 JsonObject response = new JsonObject();
-
-                response.add("data", toJson(notifications[i]));
+                response.add("data", result);
 
                 sendResponse(exchange, 200, response);
-                return;
-            }
         }
 
-        throw new InvalidReservationException(
-                "Notification not found.");
-    }
+        // Mark a notification as read
+        private void handleMarkRead(HttpExchange exchange)
+                        throws IOException, InvalidLoginException,
+                        InvalidReservationException {
 
-    // Authenticate the current user
-    private User getAuthenticatedUser(HttpExchange exchange)
-            throws InvalidLoginException {
+                User user = getAuthenticatedUser(exchange);
 
-        String authHeader = exchange.getRequestHeaders()
-                .getFirst("Authorization");
+                String path = exchange.getRequestURI().getPath();
+                String[] parts = path.split("/");
 
-        if (authHeader == null
-                || !authHeader.startsWith("Bearer ")) {
+                String notificationId = parts[3];
 
-            throw new InvalidLoginException(
-                    "Missing or invalid authorization token.");
+                notificationService.markRead(user, notificationId);
+
+                Notification[] notifications = notificationService.listFor(user);
+
+                for (int i = 0; i < notifications.length; i++) {
+
+                        if (notifications[i].getNotificationId()
+                                        .equals(notificationId)) {
+
+                                JsonObject response = new JsonObject();
+
+                                response.add("data", toJson(notifications[i]));
+
+                                sendResponse(exchange, 200, response);
+                                return;
+                        }
+                }
+
+                throw new InvalidReservationException(
+                                "Notification not found.");
         }
 
-        String token = authHeader.substring(7).trim();
+        // Authenticate the current user
+        private User getAuthenticatedUser(HttpExchange exchange)
+                        throws InvalidLoginException {
 
-        return userService.authenticate(token);
-    }
+                String authHeader = exchange.getRequestHeaders()
+                                .getFirst("Authorization");
 
-    // Convert a Notification object into JSON
-    private JsonObject toJson(Notification notification) {
+                if (authHeader == null
+                                || !authHeader.startsWith("Bearer ")) {
 
-        JsonObject result = new JsonObject();
+                        throw new InvalidLoginException(
+                                        "Missing or invalid authorization token.");
+                }
 
-        result.addProperty("notificationId",
-                notification.getNotificationId());
+                String token = authHeader.substring(7).trim();
 
-        result.addProperty("userId",
-                notification.getUserId());
-
-        result.addProperty("message",
-                notification.getMessage());
-
-        result.addProperty("createdAt",
-                notification.getCreatedAt().toString());
-
-        result.addProperty("read",
-                notification.isRead());
-
-        return result;
-    }
-
-    // Allow frontend requests
-    private void addCorsHeaders(HttpExchange exchange) {
-
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Origin",
-                "http://localhost:5173");
-
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Methods",
-                "GET, PATCH, OPTIONS");
-
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Headers",
-                "Content-Type, Authorization");
-
-        exchange.getResponseHeaders().set(
-                "Content-Type",
-                "application/json; charset=UTF-8");
-    }
-
-    // Send an error response
-    private void sendError(
-            HttpExchange exchange,
-            int status,
-            String code,
-            String message) throws IOException {
-
-        JsonObject error = new JsonObject();
-
-        error.addProperty("code", code);
-        error.addProperty("message", message);
-
-        JsonObject response = new JsonObject();
-        response.add("error", error);
-
-        sendResponse(exchange, status, response);
-    }
-
-    // Send a JSON response
-    private void sendResponse(
-            HttpExchange exchange,
-            int status,
-            JsonObject response) throws IOException {
-
-        byte[] data = gson.toJson(response)
-                .getBytes(StandardCharsets.UTF_8);
-
-        exchange.sendResponseHeaders(status, data.length);
-
-        try (OutputStream output = exchange.getResponseBody()) {
-            output.write(data);
+                return userService.authenticate(token);
         }
-    }
+
+        // Convert a Notification object into JSON
+        private JsonObject toJson(Notification notification) {
+
+                JsonObject result = new JsonObject();
+
+                result.addProperty("notificationId",
+                                notification.getNotificationId());
+
+                result.addProperty("userId",
+                                notification.getUserId());
+
+                result.addProperty("message",
+                                notification.getMessage());
+
+                result.addProperty("createdAt",
+                                notification.getCreatedAt().toString());
+
+                result.addProperty("read",
+                                notification.isRead());
+
+                return result;
+        }
+
+        // Allow frontend requests
+        private void addCorsHeaders(HttpExchange exchange) {
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Origin",
+                                "http://localhost:5173");
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Methods",
+                                "GET, PATCH, OPTIONS");
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Headers",
+                                "Content-Type, Authorization");
+
+                exchange.getResponseHeaders().set(
+                                "Content-Type",
+                                "application/json; charset=UTF-8");
+
+                exchange.getResponseHeaders().set(
+                                "Cache-Control", "no-store");
+        }
+
+        // Send an error response
+        private void sendError(
+                        HttpExchange exchange,
+                        int status,
+                        String code,
+                        String message) throws IOException {
+
+                JsonObject error = new JsonObject();
+
+                error.addProperty("code", code);
+                error.addProperty("message", message);
+
+                JsonObject response = new JsonObject();
+                response.add("error", error);
+
+                sendResponse(exchange, status, response);
+        }
+
+        // Send a JSON response
+        private void sendResponse(
+                        HttpExchange exchange,
+                        int status,
+                        JsonObject response) throws IOException {
+
+                byte[] data = gson.toJson(response)
+                                .getBytes(StandardCharsets.UTF_8);
+
+                exchange.sendResponseHeaders(status, data.length);
+
+                try (OutputStream output = exchange.getResponseBody()) {
+                        output.write(data);
+                }
+        }
 }

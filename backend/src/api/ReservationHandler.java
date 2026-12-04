@@ -113,11 +113,6 @@ public class ReservationHandler implements HttpHandler {
                         sendError(exchange, 409,
                                         "INVALID_RESERVATION", e.getMessage());
 
-                } catch (IllegalStateException e) {
-
-                        sendError(exchange, 409,
-                                        "INVALID_RESERVATION", e.getMessage());
-
                 } catch (IllegalArgumentException e) {
 
                         sendError(exchange, 400,
@@ -476,6 +471,9 @@ public class ReservationHandler implements HttpHandler {
                 exchange.getResponseHeaders().set(
                                 "Content-Type",
                                 "application/json; charset=UTF-8");
+
+                exchange.getResponseHeaders().set(
+                                "Cache-Control", "no-store");
         }
 
         // Send error response
