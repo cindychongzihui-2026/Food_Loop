@@ -1,6 +1,9 @@
 ﻿
 import { useState } from "react";
 import { register } from "../services/api";
+import umLogo from "../assets/UMLOGO.webp";
+import fsktmLogo from "../assets/FSKTMlogo.webp";
+import loginBanner from "../assets/loginbanner.png";
 import "./Register.css";
 
 function Register({ onBackToLogin }) {
@@ -14,6 +17,17 @@ function Register({ onBackToLogin }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  function handleRoleChange(newRole) {
+    if (newRole === role) {
+      return;
+    }
+
+    setRole(newRole);
+    setName("");
+    setError("");
+    setSuccess("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -36,9 +50,11 @@ function Register({ onBackToLogin }) {
       userData.cafeteriaName = name;
       userData.location = location;
     }
+
     try {
       await register(userData);
       setSuccess("Registration successful! You can now log in.");
+      setPassword("");
     } catch (err) {
       setError(err.message || "Registration failed. Please try again.");
     } finally {
@@ -48,147 +64,321 @@ function Register({ onBackToLogin }) {
 
   return (
     <main className="register-page">
-      <section className="register-card">
-        <div className="register-logo">FoodLoop</div>
 
-        <p className="register-tagline">
-          Save Food. Save Money. Save the Planet.
-        </p>
+      {/* Custom FoodLoop Banner */}
+      <section className="register-banner-section">
+        <img
+          src={loginBanner}
+          alt="FoodLoop of Universiti Malaya. Good food, less waste, greener campus."
+          className="register-banner-image"
+        />
+      </section>
 
-        <h1>Create Account</h1>
-        <p className="register-description">
-          Join FoodLoop and start making a difference.
-        </p>
+      {/* Registration Form */}
+      <section className="register-form-panel">
+        <div className="register-card">
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="role">Account Type</label>
-          <select
-            id="role"
-            value={role}
-            onChange={(event) => {
-              setRole(event.target.value);
-              setName("");
-              setError("");
-              setSuccess("");
-            }}
-          >
-            <option value="student">Student</option>
-            <option value="cafeteria">Cafeteria</option>
-          </select>
+          {/* University Logos */}
+          <div className="register-university-logos">
+            <img
+              src={umLogo}
+              alt="Universiti Malaya"
+              className="register-um-logo"
+            />
 
-          <label htmlFor="name">
-            {role === "student" ? "Full Name" : "Cafeteria Name"}
-          </label>
-          <input
-            id="name"
-            type="text"
-            placeholder={
-              role === "student"
-                ? "Enter your full name"
-                : "Enter cafeteria name"
-            }
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-          />
+            <div className="register-logo-divider" />
 
-          <label htmlFor="register-email">Email Address</label>
-          <input
-            id="register-email"
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+            <img
+              src={fsktmLogo}
+              alt="Faculty of Computer Science and Information Technology"
+              className="register-fsktm-logo"
+            />
+          </div>
 
-          <label htmlFor="register-password">Password</label>
+          <div className="register-welcome-label">
+            JOIN THE FOODLOOP COMMUNITY
+          </div>
 
-          <div className="password-input-wrapper">
+          <h1>Create your account</h1>
+
+          <p className="register-description">
+            Join FoodLoop and start making a difference.
+          </p>
+
+          <form onSubmit={handleSubmit}>
+
+            {/* Account Type */}
+            <fieldset className="register-role-fieldset">
+              <legend>Account Type</legend>
+
+              <div className="register-role-options">
+
+                {/* Student Option */}
+                <label
+                  className={`register-role-option ${role === "student" ? "selected" : ""
+                    }`}
+                >
+                  <input
+                    type="radio"
+                    name="accountType"
+                    value="student"
+                    checked={role === "student"}
+                    onChange={() => handleRoleChange("student")}
+                    disabled={loading}
+                  />
+
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m2 10 10-5 10 5-10 5-10-5Z" />
+                    <path d="M6 12v5c4 3 8 3 12 0v-5" />
+                    <path d="M22 10v6" />
+                  </svg>
+
+                  <strong>Student</strong>
+
+                  <span>
+                    Discover surplus food
+                  </span>
+                </label>
+
+                {/* Cafeteria Option */}
+                <label
+                  className={`register-role-option ${role === "cafeteria" ? "selected" : ""
+                    }`}
+                >
+                  <input
+                    type="radio"
+                    name="accountType"
+                    value="cafeteria"
+                    checked={role === "cafeteria"}
+                    onChange={() => handleRoleChange("cafeteria")}
+                    disabled={loading}
+                  />
+
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 9 5 3h14l2 6" />
+                    <path d="M3 9v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9Z" />
+                    <path d="M5 15v6h14v-6" />
+                    <path d="M10 21v-6h4v6" />
+                  </svg>
+
+                  <strong>Cafeteria</strong>
+
+                  <span>
+                    Reduce food waste
+                  </span>
+                </label>
+
+              </div>
+            </fieldset>
+
+            {/* Name */}
+            <label htmlFor="name">
+              {role === "student"
+                ? "Full Name"
+                : "Cafeteria Name"}
+            </label>
+
             <input
-              id="register-password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Create a password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              id="name"
+              type="text"
+              placeholder={
+                role === "student"
+                  ? "Enter your full name"
+                  : "Enter cafeteria name"
+              }
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete={role === "student" ? "name" : "organization"}
               required
             />
 
-            
-          <button
-            type="button"
-            className="password-toggle"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            title={showPassword ? "Hide password" : "Show password"}
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {showPassword ? (
-                <>
-                  <path d="m3 3 18 18" />
-                  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-                  <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a14 14 0 0 1-4 4.8" />
-                  <path d="M6.2 6.2A14 14 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.2-.9" />
-                </>
-              ) : (
-                <>
+            {/* Email */}
+            <label htmlFor="register-email">
+              Email Address
+            </label>
+
+            <input
+              id="register-email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+              required
+            />
+
+            {/* Password */}
+            <label htmlFor="register-password">
+              Password
+            </label>
+
+            <div className="register-password-wrapper">
+              <input
+                id="register-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Create a password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="register-password-toggle"
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
+                title={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
                   <circle cx="12" cy="12" r="3" />
-                </>
+
+                  {showPassword && (
+                    <path d="M3 3 21 21" />
+                  )}
+                </svg>
+              </button>
+            </div>
+
+            {/* Role-specific Fields */}
+            {role === "student" ? (
+              <>
+                <label htmlFor="matricNo">
+                  Matric Number
+                </label>
+
+                <input
+                  id="matricNo"
+                  type="text"
+                  placeholder="Enter your matric number"
+                  value={matricNo}
+                  onChange={(event) => setMatricNo(event.target.value)}
+                  required
+                />
+              </>
+            ) : (
+              <>
+                <label htmlFor="location">
+                  Cafeteria Location
+                </label>
+
+                <input
+                  id="location"
+                  type="text"
+                  placeholder="Enter cafeteria location"
+                  value={location}
+                  onChange={(event) => setLocation(event.target.value)}
+                  required
+                />
+              </>
+            )}
+
+            {/* Error Message */}
+            {error && (
+              <p className="register-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            {/* Success Message */}
+            {success && (
+              <p className="register-success" role="status">
+                {success}
+              </p>
+            )}
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="register-submit-button"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create account"}
+
+              {!loading && (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
               )}
-            </svg>
-          </button>
+            </button>
 
-          </div>
+          </form>
 
-          {role === "student" ? (
-            <>
-              <label htmlFor="matricNo">Matric Number</label>
-              <input
-                id="matricNo"
-                type="text"
-                placeholder="Enter your matric number"
-                value={matricNo}
-                onChange={(event) => setMatricNo(event.target.value)}
-                required
-              />
-            </>
-          ) : (
-            <>
-              <label htmlFor="location">Cafeteria Location</label>
-              <input
-                id="location"
-                type="text"
-                placeholder="Enter cafeteria location"
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                required
-              />
-            </>
-          )}
+          {/* Back to Login */}
+          <p className="register-back">
+            Already have an account?{" "}
 
-          {error && <p className="register-error">{error}</p>}
-          {success && <p className="register-success">{success}</p>}
+            <button
+              type="button"
+              onClick={onBackToLogin}
+            >
+              Sign in
+            </button>
+          </p>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Creating Account..." : "Register"}
-          </button>
-        </form>
+          {/* Academic Footer */}
+          <footer className="register-academic-footer">
+            <p>
+              Faculty of Computer Science & Information Technology
+            </p>
 
-        <p className="register-back">
-          Already have an account?{" "}
-          <span onClick={onBackToLogin}>Login here</span>
-        </p>
+            <p>Universiti Malaya</p>
+
+            <p className="register-project-label">
+              Fundamentals of Programming · Student Project 2026
+            </p>
+          </footer>
+
+        </div>
       </section>
     </main>
   );
