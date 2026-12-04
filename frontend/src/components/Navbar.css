@@ -1,0 +1,234 @@
+.fl-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 3px 12px rgba(24, 62, 48, 0.12);
+}
+
+.fl-navbar-inner {
+    width: 100%;
+    max-width: 1440px;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px 32px;
+    margin: 0 auto;
+}
+
+.fl-navbar button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Brand */
+
+.fl-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    text-align: left;
+    flex-shrink: 0;
+}
+
+.fl-nav-brand-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: var(--lime);
+    color: var(--primary-dark);
+}
+
+.fl-nav-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.fl-nav-brand-text strong {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1;
+}
+
+.fl-nav-brand-text small {
+    color: #D5E7D8;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+}
+
+/* Desktop Navigation */
+
+.fl-desktop-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.fl-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #E3EDE4;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background var(--transition),
+        color var(--transition);
+}
+
+.fl-nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.fl-nav-link.active {
+    background: var(--lime);
+    color: var(--primary-dark);
+}
+
+/* Account */
+
+.fl-nav-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.fl-nav-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    text-align: left;
+}
+
+.fl-nav-avatar {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.fl-nav-user-details {
+    min-width: 0;
+    max-width: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fl-nav-user-details strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.fl-nav-user-details small {
+    color: #CDEB9B;
+    font-size: 9px;
+    letter-spacing: 0.7px;
+}
+
+.fl-nav-logout {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+}
+
+.fl-nav-logout:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+    .fl-navbar-inner {
+        padding: 12px 20px;
+        gap: 14px;
+    }
+
+    .fl-nav-user-details {
+        display: none;
+    }
+
+    .fl-nav-link {
+        padding: 10px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 900px) {
+    .fl-navbar-inner {
+        min-height: 68px;
+        padding: 10px 16px;
+    }
+
+    .fl-desktop-navigation {
+        display: none;
+    }
+
+    .fl-nav-brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .fl-nav-brand-text strong {
+        font-size: 22px;
+    }
+
+    .fl-nav-account {
+        gap: 8px;
+    }
+
+    .fl-nav-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .fl-nav-logout {
+        width: 34px;
+        height: 34px;
+    }
+}

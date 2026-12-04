@@ -1,20 +1,30 @@
 ﻿
 import { useState, useEffect } from "react";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import ChangePassword from "./pages/ChangePassword";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import { logout, getToken, getCurrentUser, clearToken } from "./services/api";
 import ReservationPage from "./pages/reservation/ReservationPage";
 import NotificationPage from "./pages/notification/NotificationPage";
+
+import AppLayout from "./components/AppLayout";
+
+import {
+  logout,
+  getToken,
+  getCurrentUser,
+  clearToken,
+} from "./services/api";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("login");
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
+  // Check existing login session
   useEffect(() => {
     async function checkLoginStatus() {
       const token = getToken();
@@ -26,6 +36,7 @@ function App() {
 
       try {
         const user = await getCurrentUser();
+
         setCurrentUser(user);
         setCurrentPage("dashboard");
       } catch (error) {
@@ -40,16 +51,19 @@ function App() {
     checkLoginStatus();
   }, []);
 
+  // Login success
   function handleLoginSuccess(user) {
     setCurrentUser(user);
     setCurrentPage("dashboard");
   }
 
+  // Profile update
   function handleProfileUpdate(updatedUser) {
     setCurrentUser(updatedUser);
     setCurrentPage("dashboard");
   }
 
+  // Logout
   async function handleLogout() {
     try {
       await logout();
@@ -62,76 +76,170 @@ function App() {
     }
   }
 
-  if (checkingAuth) {
-    return <p>Checking login status...</p>;
+  // Navigation permission checks
+  function handleNavigate(page) {
+    if (!currentUser) {
+      setCurrentPage("login");
+      return;
+    }
+
+    const role = currentUser.role;
+
+    if (
+      page === "dashboard" ||
+      page === "profile" ||
+      page === "changePassword"
+    ) {
+      setCurrentPage(page);
+      return;
+    }
+
+    if (
+      (role === "STUDENT" || role === "CAFETERIA") &&
+      (page === "reservations" || page === "notifications")
+    ) {
+      setCurrentPage(page);
+    }
   }
 
-  return (
-    <>
-      {currentPage === "login" && (
-        <Login
-          onGoToRegister={() => setCurrentPage("register")}
-          onLoginSuccess={handleLoginSuccess}
+  // Loading screen
+  if (checkingAuth) {
+    return (
+      <div
+        style={{
+          minHeight: "100dvh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "var(--background)",
+          color: "var(--primary)",
+        }}
+      >
+        <p>Checking login status...</p>
+      </div>
+    );
+  }
+
+  // Public pages
+  if (!currentUser) {
+    if (currentPage === "register") {
+      return (
+        <Register
+          onBackToLogin={() => setCurrentPage("login")}
         />
-      )}
+      );
+    }
 
-      {currentPage === "register" && (
-        <Register onBackToLogin={() => setCurrentPage("login")} />
-      )}
+    return (
+      <Login
+        onGoToRegister={() => setCurrentPage("register")}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+  }
 
-      {currentPage === "dashboard" && currentUser?.role === "ADMIN" && (
-        <AdminDashboard
-          user={currentUser}
-          onLogout={handleLogout}
-        />
-      )}
+  // Protected page content
+  let pageContent;
 
-      {currentPage === "dashboard" &&
-        currentUser &&
-        currentUser.role !== "ADMIN" && (
+  switch (currentPage) {
+    case "dashboard":
+      if (currentUser.role === "ADMIN") {
+        pageContent = (
+          <AdminDashboard
+            user={currentUser}
+            onLogout={handleLogout}
+          />
+        );
+      } else {
+        pageContent = (
           <Dashboard
             user={currentUser}
             onLogout={handleLogout}
-            onEditProfile={() => setCurrentPage("profile")}
-            onChangePassword={() => setCurrentPage("changePassword")}
-            onViewReservations={() => setCurrentPage("reservations")}
-            onViewNotifications={() => setCurrentPage("notifications")}
+            onEditProfile={() => handleNavigate("profile")}
+            onChangePassword={() => handleNavigate("changePassword")}
+            onViewReservations={() => handleNavigate("reservations")}
+            onViewNotifications={() => handleNavigate("notifications")}
           />
-        )}
+        );
+      }
+      break;
 
-      {currentPage === "reservations" &&
-        currentUser &&
-        (currentUser.role === "STUDENT" ||
-          currentUser.role === "CAFETERIA") && (
+    case "reservations":
+      if (
+        currentUser.role === "STUDENT" ||
+        currentUser.role === "CAFETERIA"
+      ) {
+        pageContent = (
           <ReservationPage
             role={currentUser.role}
-            onBack={() => setCurrentPage("dashboard")}
+            onBack={() => handleNavigate("dashboard")}
           />
-        )}
+        );
+      }
+      break;
 
-      {currentPage === "notifications" &&
-        currentUser &&
-        (currentUser.role === "STUDENT" ||
-          currentUser.role === "CAFETERIA") && (
+    case "notifications":
+      if (
+        currentUser.role === "STUDENT" ||
+        currentUser.role === "CAFETERIA"
+      ) {
+        pageContent = (
           <NotificationPage
-            onBack={() => setCurrentPage("dashboard")}
+            onBack={() => handleNavigate("dashboard")}
           />
-        )}
+        );
+      }
+      break;
 
-      {currentPage === "profile" && currentUser && (
+    case "profile":
+      pageContent = (
         <Profile
           user={currentUser}
-          onBack={() => setCurrentPage("dashboard")}
+          onBack={() => handleNavigate("dashboard")}
           onProfileUpdate={handleProfileUpdate}
         />
-      )}
+      );
+      break;
 
-      {currentPage === "changePassword" && currentUser && (
+    case "changePassword":
+      pageContent = (
         <ChangePassword
-          onBack={() => setCurrentPage("dashboard")}
+          onBack={() => handleNavigate("dashboard")}
         />
-      )}
-    </>
+      );
+      break;
+
+    default:
+      break;
+  }
+
+  // Invalid or unavailable page
+  if (!pageContent) {
+    pageContent = (
+      <div style={{ padding: "32px" }}>
+        <h2>Page unavailable</h2>
+        <p>This page is not available for your account.</p>
+
+        <button
+          type="button"
+          onClick={() => handleNavigate("dashboard")}
+        >
+          Back to Dashboard
+        </button>
+      </div>
+    );
+  }
+
+  // Shared layout for logged-in users
+  return (
+    <AppLayout
+      user={currentUser}
+      currentPage={currentPage}
+      onNavigate={handleNavigate}
+      onLogout={handleLogout}
+    >
+      {pageContent}
+    </AppLayout>
   );
 }
 
