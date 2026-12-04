@@ -1,15 +1,13 @@
 package service;
 
-import model.ImpactSummary;
-
 public class AIService {
-        private final ImpactService impactService;
+    private final ImpactService impactService;
 
     public AIService(ImpactService impactService) {
         this.impactService = impactService;
     }
 
-        public String advise(model.User actor) throws exception.AIServiceException {
+    public String advise(model.User actor) throws exception.AIServiceException {
         checkAdvisorAccess(actor);
         model.WasteRecord[] records = impactService.listWaste(actor);
 
@@ -23,7 +21,7 @@ public class AIService {
 
     private String buildPrompt(model.WasteRecord[] records) {
 
-                double wasteKg = 0;
+        double wasteKg = 0;
         long leftoverPortions = 0;
 
         for (model.WasteRecord record : records) {
@@ -36,12 +34,14 @@ public class AIService {
                 + "Total recorded waste: " + wasteKg + " kg\n"
                 + "Give three short, numbered suggestions in plain text. Do not infer trends, causes, serving sizes, or consumption from these aggregate figures. Clearly distinguish recorded waste weight from leftover portion count.";
     }
-        private void checkAdvisorAccess(model.User actor) {
+
+    private void checkAdvisorAccess(model.User actor) {
         if (actor == null || !actor.isActive() || !"CAFETERIA".equals(actor.getRole())) {
             throw new SecurityException("Only active cafeteria accounts can use the AI advisor.");
         }
     }
-        private String readApiKey() throws exception.AIServiceException {
+
+    private String readApiKey() throws exception.AIServiceException {
         String key = System.getenv("FOODLOOP_AI_API_KEY");
 
         if (key == null || key.isBlank()) {
@@ -50,15 +50,16 @@ public class AIService {
 
         return key;
     }
-        private String sendRequest(java.net.http.HttpRequest request)
+
+    private String sendRequest(java.net.http.HttpRequest request)
             throws exception.AIServiceException {
         try {
             var response = java.net.http.HttpClient.newBuilder()
-        .connectTimeout(java.time.Duration.ofSeconds(10))
-        .build()
+                    .connectTimeout(java.time.Duration.ofSeconds(10))
+                    .build()
                     .send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
 
-                        if (response.statusCode() == 503) {
+            if (response.statusCode() == 503) {
                 throw new exception.AIServiceException(
                         "Gemini is temporarily unavailable. Please try again later.");
             }
@@ -68,14 +69,22 @@ public class AIService {
             }
 
             return response.body();
+        } catch (java.net.http.HttpTimeoutException error) {
+
+            throw new exception.AIServiceException(
+                    "The AI request timed out. Please try again later.");
+
         } catch (java.io.IOException error) {
-            throw new exception.AIServiceException("Could not reach the AI provider.");
+
+            throw new exception.AIServiceException(
+                    "Could not reach the AI provider.");
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new exception.AIServiceException("The AI request was interrupted.");
         }
     }
-        private java.net.http.HttpRequest buildGeminiRequest(String prompt)
+
+    private java.net.http.HttpRequest buildGeminiRequest(String prompt)
             throws exception.AIServiceException {
         String text = prompt.replace("\\", "\\\\")
                 .replace("\"", "\\\"")
@@ -93,24 +102,64 @@ public class AIService {
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body))
                 .build();
     }
-    private String readGeminiAdvice(String body) throws exception.AIServiceException {
+
+    private String readGeminiAdvice(String body)
+            throws exception.AIServiceException {
+
         try {
-            var reply = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
+            var reply = com.google.gson.JsonParser
+                    .parseString(body).getAsJsonObject();
+
             var candidates = reply.getAsJsonArray("candidates");
 
             if (candidates != null && !candidates.isEmpty()) {
-                var content = candidates.get(0).getAsJsonObject().getAsJsonObject("content");
-                var parts = content == null ? null : content.getAsJsonArray("parts");
+
+                var content = candidates.get(0)
+                        .getAsJsonObject()
+                        .getAsJsonObject("content");
+
+                var parts = content == null
+                        ? null
+                        : content.getAsJsonArray("parts");
+
                 StringBuilder advice = new StringBuilder();
 
                 if (parts != null) {
+
                     for (var item : parts) {
+
                         var part = item.getAsJsonObject();
-                        if (part.has("thought") && part.get("thought").getAsBoolean()) {
-                            continue;
+
+                        if (part.has("thought")) {
+
+                            var thought = part.get("thought");
+
+                            if (!thought.isJsonPrimitive()
+                                    || !thought.getAsJsonPrimitive()
+                                            .isBoolean()) {
+
+                                throw new exception.AIServiceException(
+                                        "Gemini returned an unreadable reply.");
+                            }
+
+                            if (thought.getAsBoolean()) {
+                                continue;
+                            }
                         }
-                        if (part.has("text") && part.get("text").isJsonPrimitive()) {
-                            advice.append(part.get("text").getAsString());
+
+                        if (part.has("text")) {
+
+                            var text = part.get("text");
+
+                            if (!text.isJsonPrimitive()
+                                    || !text.getAsJsonPrimitive()
+                                            .isString()) {
+
+                                throw new exception.AIServiceException(
+                                        "Gemini returned an unreadable reply.");
+                            }
+
+                            advice.append(text.getAsString());
                         }
                     }
                 }
@@ -119,10 +168,18 @@ public class AIService {
                     return advice.toString();
                 }
             }
-        } catch (com.google.gson.JsonParseException | IllegalStateException | ClassCastException error) {
-            throw new exception.AIServiceException("Gemini returned an unreadable reply.");
+
+        } catch (com.google.gson.JsonParseException
+                | IllegalStateException
+                | ClassCastException
+                | UnsupportedOperationException error) {
+
+            throw new exception.AIServiceException(
+                    "Gemini returned an unreadable reply.");
         }
 
-        throw new exception.AIServiceException("Gemini returned no advice.");
+        throw new exception.AIServiceException(
+                "Gemini returned no advice.");
     }
+
 }

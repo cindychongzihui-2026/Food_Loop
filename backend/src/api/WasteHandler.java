@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonElement;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import exception.InvalidLoginException;
@@ -18,7 +19,8 @@ import java.nio.charset.StandardCharsets;
 public class WasteHandler implements HttpHandler {
     private final UserService users;
     private final ImpactAPI impact;
-    private final Gson gson = new com.google.gson.GsonBuilder().setStrictness(com.google.gson.Strictness.STRICT).serializeNulls().create();
+    private final Gson gson = new com.google.gson.GsonBuilder().setStrictness(com.google.gson.Strictness.STRICT)
+            .serializeNulls().create();
 
     public WasteHandler(UserService users, ImpactAPI impact) {
         this.users = users;
@@ -70,8 +72,14 @@ public class WasteHandler implements HttpHandler {
                             return;
                         }
 
+                        JsonObject json = gson.fromJson(
+                                new String(body, StandardCharsets.UTF_8),
+                                JsonObject.class);
+
+                        validateFieldTypes(json);
+
                         WasteInput input = gson.fromJson(
-                                new String(body, StandardCharsets.UTF_8), WasteInput.class);
+                                json, WasteInput.class);
                         if (input == null || input.leftoverQuantity() == null || input.wasteKg() == null) {
                             throw new InvalidWasteRecordException("Portions and waste weight are required.");
                         }
@@ -90,13 +98,82 @@ public class WasteHandler implements HttpHandler {
                 error(exchange, 403, "FORBIDDEN", e.getMessage());
             } catch (InvalidWasteRecordException e) {
                 error(exchange, 400, "INVALID_WASTE", e.getMessage());
-            } catch (JsonParseException e) {
+            } catch (JsonParseException | NumberFormatException e) {
                 error(exchange, 400, "INVALID_JSON", "Enter valid waste record details.");
             } catch (exception.StorageFullException e) {
                 error(exchange, 409, "STORAGE_FULL", "Waste record storage is full.");
             } catch (IOException e) {
                 error(exchange, 500, "STORAGE_ERROR", "Could not save or read waste records.");
             }
+        }
+    }
+
+    private void validateFieldTypes(JsonObject json) {
+
+        if (json == null) {
+            throw new JsonParseException(
+                    "Waste record must be a JSON object.");
+        }
+
+        validateStringField(json, "date");
+        validateStringField(json, "foodCategory");
+        validateStringField(json, "reason");
+
+        validateIntegerField(json, "leftoverQuantity");
+        validateNumberField(json, "wasteKg");
+    }
+
+    private void validateStringField(
+            JsonObject json, String field) {
+
+        JsonElement value = json.get(field);
+
+        if (value == null || value.isJsonNull()) {
+            return;
+        }
+
+        if (!value.isJsonPrimitive()
+                || !value.getAsJsonPrimitive().isString()) {
+
+            throw new JsonParseException(
+                    field + " must be a string.");
+        }
+    }
+
+    private void validateNumberField(
+            JsonObject json, String field) {
+
+        JsonElement value = json.get(field);
+
+        if (value == null || value.isJsonNull()) {
+            return;
+        }
+
+        if (!value.isJsonPrimitive()
+                || !value.getAsJsonPrimitive().isNumber()) {
+
+            throw new JsonParseException(
+                    field + " must be a number.");
+        }
+    }
+
+    private void validateIntegerField(
+            JsonObject json, String field) {
+
+        validateNumberField(json, field);
+
+        JsonElement value = json.get(field);
+
+        if (value == null || value.isJsonNull()) {
+            return;
+        }
+
+        try {
+            value.getAsBigDecimal().intValueExact();
+
+        } catch (ArithmeticException | NumberFormatException e) {
+            throw new JsonParseException(
+                    field + " must be a valid integer.");
         }
     }
 
@@ -130,5 +207,6 @@ public class WasteHandler implements HttpHandler {
     }
 
     private record WasteInput(String date, String foodCategory, Integer leftoverQuantity,
-                              Double wasteKg, String reason) {}
+            Double wasteKg, String reason) {
+    }
 }
