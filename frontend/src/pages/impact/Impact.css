@@ -1,0 +1,23 @@
+.waste-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 28rem;
+}
+
+.waste-form label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.waste-form input,
+.waste-form select,
+.waste-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.55rem;
+    font: inherit;
+}
+
+.waste-form button {
+    justify-self: start;
+}
