@@ -1,4 +1,4 @@
-﻿
+
 import { useState, useEffect } from "react";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -9,7 +9,12 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import { logout, getToken, getCurrentUser, clearToken } from "./services/api";
 import ReservationPage from "./pages/reservation/ReservationPage";
 import NotificationPage from "./pages/notification/NotificationPage";
-
+import WasteTracking from "./pages/impact/WasteTracking.jsx";
+import WasteHistory from "./pages/impact/WasteHistory.jsx";
+import SustainabilityReport from "./pages/impact/SustainabilityReport.jsx";
+import StudentImpact from "./pages/impact/StudentImpact.jsx";
+import CafeteriaImpact from "./pages/impact/CafeteriaImpact.jsx";
+import AIAdvisor from "./pages/ai/AIAdvisor.jsx";
 function App() {
   const [currentPage, setCurrentPage] = useState("login");
   const [currentUser, setCurrentUser] = useState(null);
@@ -128,6 +133,60 @@ function App() {
         <ChangePassword
           onBack={() => setCurrentPage("dashboard")}
         />
+      )}
+            {currentPage === "dashboard" && currentUser?.role === "CAFETERIA" && (
+        <nav aria-label="Waste tracking">
+          <button onClick={() => setCurrentPage("waste-add")}>Record waste</button>
+          <button onClick={() => setCurrentPage("waste-history")}>Waste history</button>
+          <button onClick={() => setCurrentPage("sustainability-report")}>
+  Sustainability report
+</button>
+        </nav>
+      )}
+
+      {currentUser?.role === "CAFETERIA" && currentPage === "waste-add" && (
+        <>
+          <button onClick={() => setCurrentPage("dashboard")}>Back to dashboard</button>
+          <WasteTracking token={getToken()} />
+        </>
+      )}
+
+            {currentUser?.role === "CAFETERIA" && currentPage === "waste-history" && (
+        <>
+          <button onClick={() => setCurrentPage("dashboard")}>Back to dashboard</button>
+          <WasteHistory token={getToken()} />
+        </>
+      )}
+
+      {currentUser?.role === "CAFETERIA" && currentPage === "sustainability-report" && (
+        <>
+          <button onClick={() => setCurrentPage("dashboard")}>Back to dashboard</button>
+          <SustainabilityReport token={getToken()} />
+        </>
+      )}
+      {currentPage === "dashboard" && currentUser && (
+        <nav aria-label="Sustainability">
+          <button onClick={() => setCurrentPage("impact-dashboard")}>Sustainability dashboard</button>
+          {currentUser.role === "CAFETERIA" && (
+            <button onClick={() => setCurrentPage("ai-advisor")}>AI Waste Advisor</button>
+          )}
+        </nav>
+      )}
+
+      {currentUser && currentPage === "impact-dashboard" && (
+        <>
+          <button onClick={() => setCurrentPage("dashboard")}>Back to dashboard</button>
+          {currentUser.role === "STUDENT"
+            ? <StudentImpact token={getToken()} />
+            : <CafeteriaImpact token={getToken()} />}
+        </>
+      )}
+
+      {currentUser?.role === "CAFETERIA" && currentPage === "ai-advisor" && (
+        <>
+          <button onClick={() => setCurrentPage("dashboard")}>Back to dashboard</button>
+          <AIAdvisor token={getToken()} />
+        </>
       )}
     </>
   );
