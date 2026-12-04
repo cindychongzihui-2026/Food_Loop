@@ -4,6 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.GsonBuilder;
+import com.google.gson.Strictness;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -16,6 +20,9 @@ import model.Reservation;
 
 import exception.InvalidLoginException;
 import exception.InvalidReservationException;
+import exception.InvalidQuantityException;
+import exception.InsufficientStockException;
+import exception.StorageFullException;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -23,278 +30,485 @@ import java.nio.charset.StandardCharsets;
 
 public class ReservationHandler implements HttpHandler {
 
-    private final UserService userService;
-    private final ReservationService reservationService;
+        private final UserService userService;
+        private final ReservationService reservationService;
 
-    private final Gson gson =
-            new Gson().newBuilder().serializeNulls().create();
+        private final Gson gson = new GsonBuilder()
+                        .serializeNulls()
+                        .setStrictness(Strictness.STRICT)
+                        .create();
 
-    public ReservationHandler(
-            UserService userService,
-            ReservationService reservationService) {
+        public ReservationHandler(
+                        UserService userService,
+                        ReservationService reservationService) {
 
-        this.userService = userService;
-        this.reservationService = reservationService;
-    }
-
-    @Override
-    public void handle(HttpExchange exchange) throws IOException {
-
-        addCorsHeaders(exchange);
-
-        if (exchange.getRequestMethod().equalsIgnoreCase("OPTIONS")) {
-
-            exchange.sendResponseHeaders(204, -1);
-            exchange.close();
-            return;
+                this.userService = userService;
+                this.reservationService = reservationService;
         }
 
-        try {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
 
-            String path = exchange.getRequestURI().getPath();
-            String method = exchange.getRequestMethod();
+                addCorsHeaders(exchange);
 
-            if (path.equals("/api/reservations")
-                    && method.equalsIgnoreCase("GET")) {
+                if (exchange.getRequestMethod().equalsIgnoreCase("OPTIONS")) {
 
-                handleGetReservations(exchange);
+                        exchange.sendResponseHeaders(204, -1);
+                        exchange.close();
+                        return;
+                }
 
-            } else if (path.matches("/api/reservations/[^/]+/collect")
-                    && method.equalsIgnoreCase("POST")) {
+                try {
 
-                handleCollect(exchange);
+                        String path = exchange.getRequestURI().getPath();
+                        String method = exchange.getRequestMethod();
 
-            } else {
+                        if (path.equals("/api/reservations")
+                                        && method.equalsIgnoreCase("GET")) {
 
-                sendError(exchange, 404,
-                        "NOT_FOUND", "Endpoint not found.");
-            }
+                                handleGetReservations(exchange);
 
-        } catch (InvalidLoginException e) {
+                        } else if (path.equals("/api/reservations")
+                                        && method.equalsIgnoreCase("POST")) {
 
-            sendError(exchange, 401,
-                    "UNAUTHORIZED", e.getMessage());
+                                handleCreateReservation(exchange);
 
-        } catch (InvalidReservationException e) {
+                        } else if (path.matches("/api/reservations/[^/]+/cancel")
+                                        && method.equalsIgnoreCase("POST")) {
 
-            sendError(exchange, 409,
-                    "INVALID_RESERVATION", e.getMessage());
+                                handleCancel(exchange);
 
-        } catch (IllegalStateException e) {
+                        } else if (path.matches("/api/reservations/[^/]+/collect")
+                                        && method.equalsIgnoreCase("POST")) {
 
-            sendError(exchange, 409,
-                    "INVALID_RESERVATION", e.getMessage());
+                                handleCollect(exchange);
 
-        } catch (IllegalArgumentException e) {
+                        } else {
 
-            sendError(exchange, 400,
-                    "INVALID_INPUT", e.getMessage());
+                                sendError(exchange, 404,
+                                                "NOT_FOUND", "Endpoint not found.");
+                        }
+                } catch (InvalidLoginException e) {
 
-        } catch (Exception e) {
+                        sendError(exchange, 401,
+                                        "UNAUTHORIZED", e.getMessage());
 
-            e.printStackTrace();
+                } catch (InvalidQuantityException e) {
 
-            sendError(exchange, 500,
-                    "INTERNAL_ERROR", "Internal server error.");
-        }
-    }
+                        sendError(exchange, 400,
+                                        "INVALID_QUANTITY", e.getMessage());
 
-    // Get reservations belonging to the current user
-    private void handleGetReservations(HttpExchange exchange)
-            throws IOException, InvalidLoginException {
+                } catch (InsufficientStockException e) {
 
-        User user = getAuthenticatedUser(exchange);
+                        sendError(exchange, 409,
+                                        "INSUFFICIENT_STOCK", e.getMessage());
 
-        reservationService.expireDue();
+                } catch (StorageFullException e) {
 
-        Reservation[] reservations =
-                reservationService.listFor(user);
+                        sendError(exchange, 409,
+                                        "STORAGE_FULL", e.getMessage());
 
-        JsonArray result = new JsonArray();
+                } catch (InvalidReservationException e) {
 
-        for (int i = 0; i < reservations.length; i++) {
+                        sendError(exchange, 409,
+                                        "INVALID_RESERVATION", e.getMessage());
 
-            result.add(toJson(reservations[i]));
-        }
+                } catch (IllegalArgumentException e) {
 
-        JsonObject response = new JsonObject();
+                        sendError(exchange, 400,
+                                        "INVALID_INPUT", e.getMessage());
 
-        response.add("data", result);
+                } catch (IOException e) {
 
-        sendResponse(exchange, 200, response);
-    }
+                        e.printStackTrace();
 
-    // Confirm food collection
-    private void handleCollect(HttpExchange exchange)
-            throws IOException, InvalidLoginException,
-            InvalidReservationException {
+                        sendError(exchange, 500,
+                                        "INTERNAL_ERROR",
+                                        "Unable to complete the request.");
 
-        User user = getAuthenticatedUser(exchange);
+                } catch (Exception e) {
 
-        if (!user.getRole().equals("CAFETERIA")) {
+                        e.printStackTrace();
 
-            sendError(exchange, 403,
-                    "FORBIDDEN",
-                    "Only cafeteria users can confirm collection.");
-
-            return;
-        }
-
-        String path = exchange.getRequestURI().getPath();
-
-        String[] parts = path.split("/");
-
-        String reservationId = parts[3];
-
-        Reservation reservation =
-                reservationService.findById(reservationId);
-
-        if (reservation == null
-                || !reservation.getCafeteriaId()
-                        .equals(user.getUserId())) {
-
-            sendError(exchange, 404,
-                    "NOT_FOUND", "Reservation not found.");
-
-            return;
+                        sendError(exchange, 500,
+                                        "INTERNAL_ERROR",
+                                        "Internal server error.");
+                }
         }
 
-        Reservation collected =
-                reservationService.collect(user, reservationId);
+        // Get reservations belonging to the current user
+        private void handleGetReservations(HttpExchange exchange)
+                        throws IOException, InvalidLoginException {
 
-        JsonObject response = new JsonObject();
+                User user = getAuthenticatedUser(exchange);
 
-        response.add("data", toJson(collected));
+                reservationService.expireDue();
 
-        sendResponse(exchange, 200, response);
-    }
+                Reservation[] reservations = reservationService.listFor(user);
 
-    // Authenticate the current user
-    private User getAuthenticatedUser(HttpExchange exchange)
-            throws InvalidLoginException {
+                JsonArray result = new JsonArray();
 
-        String authHeader = exchange.getRequestHeaders()
-                .getFirst("Authorization");
+                for (int i = 0; i < reservations.length; i++) {
 
-        if (authHeader == null
-                || !authHeader.startsWith("Bearer ")) {
+                        result.add(toJson(reservations[i]));
+                }
 
-            throw new InvalidLoginException(
-                    "Missing or invalid authorization token.");
+                JsonObject response = new JsonObject();
+
+                response.add("data", result);
+
+                sendResponse(exchange, 200, response);
         }
 
-        String token = authHeader.substring(7).trim();
+        // Create a new food reservation
+        private void handleCreateReservation(HttpExchange exchange)
+                        throws IOException,
+                        InvalidLoginException,
+                        InvalidReservationException,
+                        InvalidQuantityException,
+                        InsufficientStockException,
+                        StorageFullException {
 
-        return userService.authenticate(token);
-    }
+                // 1. Authenticate current user
+                User user = getAuthenticatedUser(exchange);
 
-    // Convert Reservation object into JSON
-    private JsonObject toJson(Reservation reservation) {
+                // 2. Only students can reserve food
+                if (!user.getRole().equals("STUDENT")) {
 
-        JsonObject result = new JsonObject();
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only students can reserve food.");
 
-        result.addProperty("reservationId",
-                reservation.getReservationId());
+                        return;
+                }
 
-        result.addProperty("studentId",
-                reservation.getStudentId());
+                // 3. Read and validate JSON request
+                JsonObject body = readJson(exchange);
 
-        result.addProperty("foodId",
-                reservation.getFoodId());
+                String foodId = getFoodId(body);
 
-        result.addProperty("cafeteriaId",
-                reservation.getCafeteriaId());
+                int quantity = getQuantity(body);
 
-        result.addProperty("quantity",
-                reservation.getQuantity());
+                // 4. Create reservation through Java service
+                Reservation reservation = reservationService.reserve(
+                                user, foodId, quantity);
 
-        result.addProperty("originalUnitPriceCents",
-                reservation.getOriginalUnitPriceCents());
+                // 5. Prepare JSON response
+                JsonObject response = new JsonObject();
 
-        result.addProperty("reservedUnitPriceCents",
-                reservation.getReservedUnitPriceCents());
+                response.add("data", toJson(reservation));
 
-        result.addProperty("totalPriceCents",
-                reservation.getTotalPriceCents());
-
-        result.addProperty("moneySavedCents",
-                reservation.calculateMoneySavedCents());
-
-        result.addProperty("reservedAt",
-                reservation.getReservedAt().toString());
-
-        result.addProperty("collectionDeadline",
-                reservation.getCollectionDeadline().toString());
-
-        if (reservation.getCollectedAt() == null) {
-
-            result.add("collectedAt", JsonNull.INSTANCE);
-
-        } else {
-
-            result.addProperty("collectedAt",
-                    reservation.getCollectedAt().toString());
+                // 6. Return successful creation response
+                sendResponse(exchange, 201, response);
         }
 
-        result.addProperty("status",
-                reservation.getStatus().name());
+        // Cancel an existing reservation
+        private void handleCancel(HttpExchange exchange)
+                        throws IOException,
+                        InvalidLoginException,
+                        InvalidReservationException {
 
-        return result;
-    }
+                // 1. Authenticate current user
+                User user = getAuthenticatedUser(exchange);
 
-    // Allow frontend requests
-    private void addCorsHeaders(HttpExchange exchange) {
+                // 2. Only students can cancel reservations
+                if (!user.getRole().equals("STUDENT")) {
 
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Origin",
-                "http://localhost:5173");
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only students can cancel reservations.");
 
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Methods",
-                "GET, POST, OPTIONS");
+                        return;
+                }
 
-        exchange.getResponseHeaders().set(
-                "Access-Control-Allow-Headers",
-                "Content-Type, Authorization");
+                // 3. Extract reservation ID from URL
+                String path = exchange.getRequestURI().getPath();
 
-        exchange.getResponseHeaders().set(
-                "Content-Type",
-                "application/json; charset=UTF-8");
-    }
+                String[] parts = path.split("/");
 
-    // Send error response
-    private void sendError(
-            HttpExchange exchange,
-            int status,
-            String code,
-            String message) throws IOException {
+                String reservationId = parts[3];
 
-        JsonObject error = new JsonObject();
+                // 4. Find reservation
+                Reservation reservation = reservationService.findById(reservationId);
 
-        error.addProperty("code", code);
-        error.addProperty("message", message);
+                // 5. Check reservation ownership
+                if (reservation == null
+                                || !reservation.getStudentId()
+                                                .equals(user.getUserId())) {
 
-        JsonObject response = new JsonObject();
+                        sendError(exchange, 404,
+                                        "NOT_FOUND",
+                                        "Reservation not found.");
 
-        response.add("error", error);
+                        return;
+                }
 
-        sendResponse(exchange, status, response);
-    }
+                // 6. Cancel through Java service
+                Reservation cancelled = reservationService.cancel(user, reservationId);
 
-    // Send JSON response
-    private void sendResponse(
-            HttpExchange exchange,
-            int status,
-            JsonObject response) throws IOException {
+                // 7. Prepare JSON response
+                JsonObject response = new JsonObject();
 
-        byte[] data = gson.toJson(response)
-                .getBytes(StandardCharsets.UTF_8);
+                response.add("data", toJson(cancelled));
 
-        exchange.sendResponseHeaders(status, data.length);
-
-        try (OutputStream output = exchange.getResponseBody()) {
-
-            output.write(data);
+                // 8. Return successful cancellation response
+                sendResponse(exchange, 200, response);
         }
-    }
+
+        // Confirm food collection
+        private void handleCollect(HttpExchange exchange)
+                        throws IOException, InvalidLoginException,
+                        InvalidReservationException {
+
+                User user = getAuthenticatedUser(exchange);
+
+                if (!user.getRole().equals("CAFETERIA")) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only cafeteria users can confirm collection.");
+
+                        return;
+                }
+
+                String path = exchange.getRequestURI().getPath();
+
+                String[] parts = path.split("/");
+
+                String reservationId = parts[3];
+
+                Reservation reservation = reservationService.findById(reservationId);
+
+                if (reservation == null
+                                || !reservation.getCafeteriaId()
+                                                .equals(user.getUserId())) {
+
+                        sendError(exchange, 404,
+                                        "NOT_FOUND", "Reservation not found.");
+
+                        return;
+                }
+
+                Reservation collected = reservationService.collect(user, reservationId);
+
+                JsonObject response = new JsonObject();
+
+                response.add("data", toJson(collected));
+
+                sendResponse(exchange, 200, response);
+        }
+
+        private JsonObject readJson(HttpExchange exchange)
+                        throws IOException {
+
+                String body = new String(
+                                exchange.getRequestBody().readAllBytes(),
+                                StandardCharsets.UTF_8);
+
+                if (body.isBlank()) {
+
+                        throw new IllegalArgumentException(
+                                        "Request body cannot be empty.");
+                }
+
+                try {
+
+                        JsonElement parsed = gson.fromJson(body, JsonElement.class);
+
+                        if (parsed == null || !parsed.isJsonObject()) {
+
+                                throw new IllegalArgumentException(
+                                                "Request body must be a JSON object.");
+                        }
+
+                        return parsed.getAsJsonObject();
+
+                } catch (JsonParseException e) {
+
+                        throw new IllegalArgumentException(
+                                        "Invalid JSON request.");
+                }
+        }
+
+        private String getFoodId(JsonObject body) {
+
+                JsonElement value = body.get("foodId");
+
+                if (value == null
+                                || !value.isJsonPrimitive()
+                                || !value.getAsJsonPrimitive().isString()) {
+
+                        throw new IllegalArgumentException(
+                                        "A valid food ID is required.");
+                }
+
+                String foodId = value.getAsString().trim();
+
+                if (foodId.isEmpty()) {
+
+                        throw new IllegalArgumentException(
+                                        "Food ID cannot be empty.");
+                }
+
+                return foodId;
+        }
+
+        private int getQuantity(JsonObject body) {
+
+                JsonElement value = body.get("quantity");
+
+                if (value == null
+                                || !value.isJsonPrimitive()
+                                || !value.getAsJsonPrimitive().isNumber()) {
+
+                        throw new IllegalArgumentException(
+                                        "Quantity must be an integer.");
+                }
+
+                int quantity;
+
+                try {
+
+                        quantity = Integer.parseInt(value.getAsString());
+
+                } catch (NumberFormatException e) {
+
+                        throw new IllegalArgumentException(
+                                        "Quantity must be a valid integer.");
+                }
+
+                return quantity;
+        }
+
+        // Authenticate the current user
+        private User getAuthenticatedUser(HttpExchange exchange)
+                        throws InvalidLoginException {
+
+                String authHeader = exchange.getRequestHeaders()
+                                .getFirst("Authorization");
+
+                if (authHeader == null
+                                || !authHeader.startsWith("Bearer ")) {
+
+                        throw new InvalidLoginException(
+                                        "Missing or invalid authorization token.");
+                }
+
+                String token = authHeader.substring(7).trim();
+
+                return userService.authenticate(token);
+        }
+
+        // Convert Reservation object into JSON
+        private JsonObject toJson(Reservation reservation) {
+
+                JsonObject result = new JsonObject();
+
+                result.addProperty("reservationId",
+                                reservation.getReservationId());
+
+                result.addProperty("studentId",
+                                reservation.getStudentId());
+
+                result.addProperty("foodId",
+                                reservation.getFoodId());
+
+                result.addProperty("cafeteriaId",
+                                reservation.getCafeteriaId());
+
+                result.addProperty("quantity",
+                                reservation.getQuantity());
+
+                result.addProperty("originalUnitPriceCents",
+                                reservation.getOriginalUnitPriceCents());
+
+                result.addProperty("reservedUnitPriceCents",
+                                reservation.getReservedUnitPriceCents());
+
+                result.addProperty("totalPriceCents",
+                                reservation.getTotalPriceCents());
+
+                result.addProperty("moneySavedCents",
+                                reservation.calculateMoneySavedCents());
+
+                result.addProperty("reservedAt",
+                                reservation.getReservedAt().toString());
+
+                result.addProperty("collectionDeadline",
+                                reservation.getCollectionDeadline().toString());
+
+                if (reservation.getCollectedAt() == null) {
+
+                        result.add("collectedAt", JsonNull.INSTANCE);
+
+                } else {
+
+                        result.addProperty("collectedAt",
+                                        reservation.getCollectedAt().toString());
+                }
+
+                result.addProperty("status",
+                                reservation.getStatus().name());
+
+                return result;
+        }
+
+        // Allow frontend requests
+        private void addCorsHeaders(HttpExchange exchange) {
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Origin",
+                                "http://localhost:5173");
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Methods",
+                                "GET, POST, OPTIONS");
+
+                exchange.getResponseHeaders().set(
+                                "Access-Control-Allow-Headers",
+                                "Content-Type, Authorization");
+
+                exchange.getResponseHeaders().set(
+                                "Content-Type",
+                                "application/json; charset=UTF-8");
+
+                exchange.getResponseHeaders().set(
+                                "Cache-Control", "no-store");
+        }
+
+        // Send error response
+        private void sendError(
+                        HttpExchange exchange,
+                        int status,
+                        String code,
+                        String message) throws IOException {
+
+                JsonObject error = new JsonObject();
+
+                error.addProperty("code", code);
+                error.addProperty("message", message);
+
+                JsonObject response = new JsonObject();
+
+                response.add("error", error);
+
+                sendResponse(exchange, status, response);
+        }
+
+        // Send JSON response
+        private void sendResponse(
+                        HttpExchange exchange,
+                        int status,
+                        JsonObject response) throws IOException {
+
+                byte[] data = gson.toJson(response)
+                                .getBytes(StandardCharsets.UTF_8);
+
+                exchange.sendResponseHeaders(status, data.length);
+
+                try (OutputStream output = exchange.getResponseBody()) {
+
+                        output.write(data);
+                }
+        }
 }

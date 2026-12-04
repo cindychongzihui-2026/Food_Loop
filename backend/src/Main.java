@@ -13,93 +13,91 @@ import api.ReservationHandler;
 import service.NotificationService;
 import api.NotificationHandler;
 import service.ReservationService;
-
+import service.FoodService;
 
 public class Main {
 
-    public static void main(String[] args) throws Exception {
+        public static void main(String[] args) throws Exception {
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress("localhost", 8080), 0);
+                HttpServer server = HttpServer.create(
+                                new InetSocketAddress("localhost", 8080), 0);
 
-        // Initialize shared services
-        UserService userService = new UserService();
+                // Initialize shared services
+                UserService userService = new UserService();
 
-        NotificationService notificationService = new NotificationService();
-        notificationService.load();
+                FoodService foodService = new FoodService();
 
-        ReservationService reservationService =
-              new ReservationService(notificationService);
+                NotificationService notificationService = new NotificationService();
+                notificationService.load();
 
-        reservationService.load();
-                service.ImpactService impactService = new service.ImpactService(reservationService);
+                ReservationService reservationService = new ReservationService(foodService, notificationService);
+
+                reservationService.load();
+                reservationService.expireDue();
+                  service.ImpactService impactService = new service.ImpactService(reservationService);
         impactService.load();
 
         api.ImpactAPI impactAPI = new api.ImpactAPI(
                 impactService, new service.AIService(impactService));
+        service.ReportService reportService = new service.ReportService(impactService);
 
         server.createContext("/api/waste", new api.WasteHandler(userService, impactAPI));
-                service.ReportService reportService = new service.ReportService(impactService);
         server.createContext("/api/reports", new api.ReportHandler(userService, reportService));
-        api.ImpactReadHandler impactHandler = new api.ImpactReadHandler(userService, impactService, impactAPI);
+
+        api.ImpactReadHandler impactHandler =
+                new api.ImpactReadHandler(userService, impactService, impactAPI);
         server.createContext("/api/impact", impactHandler);
         server.createContext("/api/ai/advice", impactHandler);
-        
-        // Authentication API
-        server.createContext(
-                "/api/auth",
-                new AuthHandler(userService)
-        );
 
-        // User API
-        server.createContext(
-                "/api/users",
-                new UserHandler(userService)
-        );
+                // Authentication API
+                server.createContext(
+                                "/api/auth",
+                                new AuthHandler(userService));
 
-        // Admin API
-        server.createContext(
-                "/api/admin/users",
-                new AdminHandler(userService)
-        );
+                // User API
+                server.createContext(
+                                "/api/users",
+                                new UserHandler(userService));
 
-        // Notification API
-        server.createContext(
-        "/api/notifications",
-        new NotificationHandler(
-                userService,
-                notificationService)
-        );
+                // Admin API
+                server.createContext(
+                                "/api/admin/users",
+                                new AdminHandler(userService));
 
-        server.createContext("/api/reservations",
-        new ReservationHandler(userService, reservationService));
- 
-        // Hello test API
-        server.createContext("/api/hello", exchange -> {
+                // Notification API
+                server.createContext(
+                                "/api/notifications",
+                                new NotificationHandler(
+                                                userService,
+                                                notificationService));
 
-            String response =
-                    "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
+                server.createContext("/api/reservations",
+                                new ReservationHandler(userService, reservationService));
 
-            byte[] data = response.getBytes(StandardCharsets.UTF_8);
+                // Hello test API
+                server.createContext("/api/hello", exchange -> {
 
-            exchange.getResponseHeaders().set(
-                    "Content-Type", "application/json");
+                        String response = "{\"message\":\"Hello from FoodLoop Java Backend!\"}";
 
-            exchange.getResponseHeaders().set(
-                    "Access-Control-Allow-Origin",
-                    "http://localhost:5173");
+                        byte[] data = response.getBytes(StandardCharsets.UTF_8);
 
-            exchange.sendResponseHeaders(200, data.length);
+                        exchange.getResponseHeaders().set(
+                                        "Content-Type", "application/json");
 
-            try (OutputStream os = exchange.getResponseBody()) {
-                os.write(data);
-            }
-        });
+                        exchange.getResponseHeaders().set(
+                                        "Access-Control-Allow-Origin",
+                                        "http://localhost:5173");
 
-        server.start();
+                        exchange.sendResponseHeaders(200, data.length);
 
-        System.out.println(
-                "FoodLoop backend running on port 8080");
-    }
+                        try (OutputStream os = exchange.getResponseBody()) {
+                                os.write(data);
+                        }
+                });
+
+                server.start();
+
+                System.out.println(
+                                "FoodLoop backend running on port 8080");
+        }
 }
-

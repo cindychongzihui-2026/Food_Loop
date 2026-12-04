@@ -91,35 +91,37 @@ function App() {
         />
       )}
 
-      {currentPage === "dashboard" && currentUser?.role !== "ADMIN" && (
-        <Dashboard
-          user={currentUser}
-          onLogout={handleLogout}
-          onEditProfile={() => setCurrentPage("profile")}
-          onChangePassword={() => setCurrentPage("changePassword")}
-          onViewReservations={() => setCurrentPage("reservations")}
-          onViewNotifications={() => setCurrentPage("notifications")}
-        />
-      )}
+      {currentPage === "dashboard" &&
+        currentUser &&
+        currentUser.role !== "ADMIN" && (
+          <Dashboard
+            user={currentUser}
+            onLogout={handleLogout}
+            onEditProfile={() => setCurrentPage("profile")}
+            onChangePassword={() => setCurrentPage("changePassword")}
+            onViewReservations={() => setCurrentPage("reservations")}
+            onViewNotifications={() => setCurrentPage("notifications")}
+          />
+        )}
 
       {currentPage === "reservations" &&
         currentUser &&
         (currentUser.role === "STUDENT" ||
-         currentUser.role === "CAFETERIA") && (
+          currentUser.role === "CAFETERIA") && (
           <ReservationPage
-           role={currentUser.role}
+            role={currentUser.role}
             onBack={() => setCurrentPage("dashboard")}
           />
-    )}
+        )}
 
       {currentPage === "notifications" &&
-       currentUser &&
-       (currentUser.role === "STUDENT" ||
-        currentUser.role === "CAFETERIA") && (
-        <NotificationPage
-          onBack={() => setCurrentPage("dashboard")}
-        />
-    )}
+        currentUser &&
+        (currentUser.role === "STUDENT" ||
+          currentUser.role === "CAFETERIA") && (
+          <NotificationPage
+            onBack={() => setCurrentPage("dashboard")}
+          />
+        )}
 
       {currentPage === "profile" && currentUser && (
         <Profile

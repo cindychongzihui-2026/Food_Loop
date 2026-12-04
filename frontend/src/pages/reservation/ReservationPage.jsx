@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import {
   getReservations,
-  collectReservation
+  collectReservation,
+  cancelReservation
 } from "../../services/api";
 import "./ReservationPage.css";
 
@@ -16,46 +17,83 @@ function ReservationPage({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [collectingId, setCollectingId] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
   async function loadReservations() {
-  setLoading(true);
-  setError("");
+    setLoading(true);
+    setError("");
 
-  try {
-    const data = await getReservations();
-    setReservations(data);
-  } catch (error) {
-    setError(error.message);
-  } finally {
-    setLoading(false);
-  }
-}
-
-useEffect(() => {
-  loadReservations();
-}, []);
-
-async function handleCollect(reservationId) {
-  if (collectingId !== null) {
-    return;
+    try {
+      const data = await getReservations();
+      setReservations(data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  setError("");
-  setSuccess("");
-  setCollectingId(reservationId);
+  useEffect(() => {
+    loadReservations();
+  }, []);
 
-  try {
-    await collectReservation(reservationId);
+  async function handleCollect(reservationId) {
+    if (collectingId !== null) {
+      return;
+    }
 
-    setSuccess("Collection confirmed successfully.");
+    setError("");
+    setSuccess("");
+    setCollectingId(reservationId);
 
-    await loadReservations();
+    try {
+      await collectReservation(reservationId);
 
-  } catch (error) {
-    setError(error.message);
-  } finally {
-    setCollectingId(null);
+      setSuccess("Collection confirmed successfully.");
+
+      await loadReservations();
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setCollectingId(null);
+    }
   }
-}
+
+  async function handleCancel(reservationId) {
+
+    if (cancellingId !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this reservation?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+    setCancellingId(reservationId);
+
+    try {
+
+      await cancelReservation(reservationId);
+
+      setSuccess("Reservation cancelled successfully.");
+
+      await loadReservations();
+
+    } catch (error) {
+
+      setError(error.message);
+
+    } finally {
+
+      setCancellingId(null);
+    }
+  }
 
   const statuses = [
     "ALL",
@@ -74,24 +112,24 @@ async function handleCollect(reservationId) {
     <div className="reservation-page">
 
       <button onClick={onBack}>
-      ← Back to Dashboard
+        ← Back to Dashboard
       </button>
 
       {loading && (
-       <p>Loading reservations...</p>
+        <p>Loading reservations...</p>
       )}
 
       {error && (
-       <p style={{ color: "red" }}>
-        {error}
-      </p>
+        <p style={{ color: "red" }}>
+          {error}
+        </p>
       )}
 
       {success && (
-       <p style={{ color: "green" }}>
-         {success}
-       </p>
-    )}
+        <p style={{ color: "green" }}>
+          {success}
+        </p>
+      )}
 
       <h1>
         {role === "CAFETERIA"
@@ -207,30 +245,35 @@ async function handleCollect(reservationId) {
 
                 <div className="reservation-actions">
 
-                {role === "STUDENT" && (
-                 <button
-                   className="cancel-button"
-                   disabled
-                >
-                   Cancel Reservation
-                </button>
-        )}
+                  {role === "STUDENT" && (
+                    <button
+                      className="cancel-button"
+                      disabled={cancellingId !== null}
+                      onClick={() =>
+                        handleCancel(reservation.reservationId)
+                      }
+                    >
+                      {cancellingId === reservation.reservationId
+                        ? "Cancelling..."
+                        : "Cancel Reservation"}
+                    </button>
+                  )}
 
-               {role === "CAFETERIA" && (
-                <button
-                  className="collect-button"
-                  disabled={collectingId !== null}
-                  onClick={() =>
-                    handleCollect(reservation.reservationId)
-               }
-        >
-               {collectingId === reservation.reservationId
-                  ? "Confirming..."
-                  : "Confirm Collection"}
-               </button>
-            )}
+                  {role === "CAFETERIA" && (
+                    <button
+                      className="collect-button"
+                      disabled={collectingId !== null}
+                      onClick={() =>
+                        handleCollect(reservation.reservationId)
+                      }
+                    >
+                      {collectingId === reservation.reservationId
+                        ? "Confirming..."
+                        : "Confirm Collection"}
+                    </button>
+                  )}
 
-             </div>
+                </div>
 
               )}
 
