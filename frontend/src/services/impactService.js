@@ -1,0 +1,71 @@
+export async function recordWaste(token, record) {
+    const response = await fetch("http://localhost:8080/api/waste", {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(record),
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(result?.error?.message || `Could not save waste (${response.status}).`);
+    }
+
+    return result.data;
+}
+export async function getWasteRecords(token) {
+    const response = await fetch("http://localhost:8080/api/waste", {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(result?.error?.message || `Could not load waste records (${response.status}).`);
+    }
+
+    if (!Array.isArray(result?.data)) {
+        throw new Error("The server did not return a list of waste records.");
+    }
+
+    return result.data;
+}
+export async function getImpactSummary(token) {
+    const response = await fetch("http://localhost:8080/api/impact", {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(result?.error?.message || `Could not load impact (${response.status}).`);
+    }
+
+    const summary = result?.data;
+    if (!Number.isFinite(summary?.mealsRescued)
+            || !Number.isFinite(summary?.moneySavedCents)) {
+        throw new Error("The server did not return valid impact totals.");
+    }
+
+    return summary;
+}
+export async function generateReport(token) {
+    const response = await fetch("http://localhost:8080/api/reports", {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(result?.error?.message || `Could not load report (${response.status}).`);
+    }
+
+    if (typeof result?.data !== "string") {
+        throw new Error("The server did not return report text.");
+    }
+
+    return result.data;
+}
