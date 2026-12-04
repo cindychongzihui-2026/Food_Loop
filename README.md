@@ -1,4 +1,4 @@
-﻿\# FoodLoop
+\# FoodLoop
 
 
 
@@ -226,4 +226,20 @@ Do not commit real passwords or credentials to Git.
 
 - Confirm that the use of the Gson external library complies with the course requirements.
 
+## Sustainability and AI
 
+- Students see their own collected meals and savings. Cafeterias see the impact of their listings and their recorded waste. Administrators can view campus-wide totals.
+- Cafeterias can record waste and review their history. The Java backend saves records to `backend/data/waste_records.txt` and reloads them on startup.
+- Open **Sustainability report** from the cafeteria dashboard to generate and download a text report.
+
+### Configure the AI Advisor
+
+FoodLoop uses Google Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`). Create a key in [Google AI Studio](https://aistudio.google.com/api-keys). In the PowerShell terminal that will launch Java, run the following command. Paste your key at the hidden prompt and press Enter.
+
+```powershell
+$env:FOODLOOP_AI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Paste Gemini key" -AsSecureString)).Password
+```
+
+Start the Java backend from that same terminal. The key is scoped to that terminal session. Keep it outside the repository.
+
+Sign in as a cafeteria, save a waste record, and open **AI Waste Advisor → Generate recommendations**. Java sends only the record count, total leftover portions, and total recorded waste weight to Gemini. Advice is informational. If Gemini is unavailable, FoodLoop displays an error and the waste and reporting features remain usable.
