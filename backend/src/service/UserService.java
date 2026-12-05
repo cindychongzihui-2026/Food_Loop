@@ -1,3 +1,4 @@
+
 package service;
 
 import model.User;
@@ -11,16 +12,35 @@ import util.PasswordUtil;
 import exception.DuplicateUserException;
 import exception.InvalidLoginException;
 import exception.InvalidSessionException;
+import exception.StorageFullException;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.UUID;
-
-import exception.StorageFullException;
+import java.util.regex.Pattern;
 
 public class UserService {
 
     // Maximum number of users
     private static final int MAX_USERS = 500;
+
+    // Maximum input lengths
+    private static final int MAX_NAME_LENGTH = 100;
+    private static final int MAX_EMAIL_LENGTH = 254;
+    private static final int MAX_MATRIC_LENGTH = 30;
+    private static final int MAX_CAFETERIA_NAME_LENGTH = 100;
+    private static final int MAX_LOCATION_LENGTH = 200;
+    private static final int MIN_PASSWORD_LENGTH = 8;
+    private static final int MAX_PASSWORD_LENGTH =
+            PasswordUtil.MAX_PASSWORD_LENGTH;
+
+    // Email format validation
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+        + "(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@"
+        + "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+        + "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+    );
 
     // File used to store user information
     private static final String USER_FILE = "data/users.txt";
@@ -65,10 +85,11 @@ public class UserService {
             return;
         }
 
-        // All three variables are required
-        if (!isValidField(name)
-                || !isValidField(email)
-                || !isValidField(password)) {
+        // Validate initial admin information
+        if (!isValidField(name, MAX_NAME_LENGTH)
+                || !isValidEmail(email)
+                || !isValidField(password, MAX_PASSWORD_LENGTH)
+                || password.length() < MIN_PASSWORD_LENGTH) {
 
             throw new IOException(
                 "Invalid initial admin configuration."
@@ -76,7 +97,7 @@ public class UserService {
         }
 
         name = name.trim();
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
 
         // Check whether the email is already used
         for (int i = 0; i < userCount; i++) {
@@ -113,7 +134,9 @@ public class UserService {
         // Save admin to users.txt
         try {
             saveUsers();
-            System.out.println("Initial admin account created successfully.");
+            System.out.println(
+                "Initial admin account created successfully."
+            );
         } catch (IOException e) {
             userCount--;
             users[userCount] = null;
@@ -134,8 +157,8 @@ public class UserService {
             // Every user record must contain exactly 9 fields
             if (fields.length != 9) {
                 throw new IOException(
-                        "Invalid user record at line " + (i + 1)
-                        + ". Found " + fields.length + " fields."
+                    "Invalid user record at line " + (i + 1)
+                    + ". Found " + fields.length + " fields."
                 );
             }
 
@@ -145,15 +168,21 @@ public class UserService {
             String email = fields[3];
             String passwordHash = fields[4];
 
-            // Validate required fields
-            if (userId.isEmpty() || role.isEmpty()
-                    || name.isEmpty() || email.isEmpty()
-                    || passwordHash.isEmpty()) {
+            // Validate basic user information
+            if (!isValidField(userId)
+                    || !isValidField(role)
+                    || !isValidField(name, MAX_NAME_LENGTH)
+                    || !isValidEmail(email)
+                    || !isValidField(passwordHash)
+                    || passwordHash.length() > 500) {
 
                 throw new IOException(
-                        "Missing required user data at line " + (i + 1)
+                    "Invalid user data at line " + (i + 1)
                 );
             }
+
+            // Normalize email
+            email = normalizeEmail(email);
 
             // Validate active status
             boolean active;
@@ -164,7 +193,7 @@ public class UserService {
                 active = false;
             } else {
                 throw new IOException(
-                        "Invalid active status at line " + (i + 1)
+                    "Invalid active status at line " + (i + 1)
                 );
             }
 
@@ -175,35 +204,40 @@ public class UserService {
 
                 case "STUDENT":
 
-                    if (fields[6].isEmpty()
+                    if (!isValidField(
+                                fields[6], MAX_MATRIC_LENGTH)
                             || !fields[7].isEmpty()
                             || !fields[8].isEmpty()) {
 
                         throw new IOException(
-                                "Invalid student record at line " + (i + 1)
+                            "Invalid student record at line " + (i + 1)
                         );
                     }
 
                     user = new Student(
-                            userId, name, email, passwordHash,
-                            active, fields[6]
+                        userId, name, email, passwordHash,
+                        active, fields[6]
                     );
                     break;
 
                 case "CAFETERIA":
 
                     if (!fields[6].isEmpty()
-                            || fields[7].isEmpty()
-                            || fields[8].isEmpty()) {
+                            || !isValidField(
+                                fields[7],
+                                MAX_CAFETERIA_NAME_LENGTH)
+                            || !isValidField(
+                                fields[8],
+                                MAX_LOCATION_LENGTH)) {
 
                         throw new IOException(
-                                "Invalid cafeteria record at line " + (i + 1)
+                            "Invalid cafeteria record at line " + (i + 1)
                         );
                     }
 
                     user = new Cafeteria(
-                            userId, name, email, passwordHash,
-                            active, fields[7], fields[8]
+                        userId, name, email, passwordHash,
+                        active, fields[7], fields[8]
                     );
                     break;
 
@@ -214,18 +248,18 @@ public class UserService {
                             || !fields[8].isEmpty()) {
 
                         throw new IOException(
-                                "Invalid admin record at line " + (i + 1)
+                            "Invalid admin record at line " + (i + 1)
                         );
                     }
 
                     user = new Admin(
-                            userId, name, email, passwordHash, active
+                        userId, name, email, passwordHash, active
                     );
                     break;
 
                 default:
                     throw new IOException(
-                            "Unknown user role at line " + (i + 1)
+                        "Unknown user role at line " + (i + 1)
                     );
             }
 
@@ -234,13 +268,13 @@ public class UserService {
 
                 if (users[j].getUserId().equals(userId)) {
                     throw new IOException(
-                            "Duplicate user ID at line " + (i + 1)
+                        "Duplicate user ID at line " + (i + 1)
                     );
                 }
 
                 if (users[j].getEmail().equalsIgnoreCase(email)) {
                     throw new IOException(
-                            "Duplicate email at line " + (i + 1)
+                        "Duplicate email at line " + (i + 1)
                     );
                 }
             }
@@ -255,8 +289,6 @@ public class UserService {
         }
     }
 
-
-
     // Check whether a field contains valid text
     private boolean isValidField(String value) {
 
@@ -264,30 +296,81 @@ public class UserService {
                 && !value.trim().isEmpty()
                 && !value.contains("|")
                 && !value.contains("\n")
-                && !value.contains("\r");
+                && !value.contains("\r")
+                && !value.contains("\u0085")
+                && !value.contains("\u2028")
+                && !value.contains("\u2029");
+    }
+
+    // Check whether a field is valid and within maximum length
+    private boolean isValidField(String value, int maxLength) {
+
+        return isValidField(value)
+                && value.length() <= maxLength;
+    }
+
+    // Validate email format
+    private boolean isValidEmail(String email) {
+
+        if (!isValidField(email, MAX_EMAIL_LENGTH)) {
+            return false;
+        }
+
+        String normalizedEmail = email.trim();
+
+        int atIndex = normalizedEmail.indexOf('@');
+
+        if (atIndex <= 0
+                || atIndex != normalizedEmail.lastIndexOf('@')
+                || atIndex > 64) {
+            return false;
+        }
+
+        String localPart = normalizedEmail.substring(0, atIndex);
+        String domainPart = normalizedEmail.substring(atIndex + 1);
+
+        if (localPart.startsWith(".")
+                || localPart.endsWith(".")
+                || localPart.contains("..")
+                || domainPart.length() > 253) {
+            return false;
+        }
+
+        return EMAIL_PATTERN.matcher(normalizedEmail).matches();
+    }
+
+    // Normalize email consistently
+    private String normalizeEmail(String email) {
+
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     // Register a new student
-    public Student registerStudent(
+    public synchronized Student registerStudent(
             String name,
             String email,
             String password,
             String matricNo
     ) throws DuplicateUserException, StorageFullException, IOException {
 
-        // Check required fields
-        if (!isValidField(name)
-                || !isValidField(email)
-                || !isValidField(password)
-                || !isValidField(matricNo)) {
+        // Check required fields and maximum lengths
+        if (!isValidField(name, MAX_NAME_LENGTH)
+                || !isValidField(password, MAX_PASSWORD_LENGTH)
+                || !isValidField(matricNo, MAX_MATRIC_LENGTH)) {
 
             throw new IllegalArgumentException(
-                "All student information is required."
+                "Invalid or missing student information."
+            );
+        }
+
+        if (!isValidEmail(email)) {
+            throw new IllegalArgumentException(
+                "Invalid email format."
             );
         }
 
         // Check minimum password length
-        if (password.length() < 8) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException(
                 "Password must be at least 8 characters."
             );
@@ -295,7 +378,7 @@ public class UserService {
 
         // Normalize user information
         name = name.trim();
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
         matricNo = matricNo.trim();
 
         // Check whether email already exists
@@ -310,7 +393,7 @@ public class UserService {
 
         // Check user capacity
         if (userCount >= MAX_USERS) {
-        throw new StorageFullException("User storage is full.");
+            throw new StorageFullException("User storage is full.");
         }
 
         // Generate user ID
@@ -345,9 +428,8 @@ public class UserService {
         return student;
     }
 
-
     // Register a new cafeteria
-    public Cafeteria registerCafeteria(
+    public synchronized Cafeteria registerCafeteria(
             String name,
             String email,
             String password,
@@ -355,20 +437,21 @@ public class UserService {
             String location
     ) throws DuplicateUserException, StorageFullException, IOException {
 
-        // Check required fields
-        if (!isValidField(name)
-                || !isValidField(email)
-                || !isValidField(password)
-                || !isValidField(cafeteriaName)
-                || !isValidField(location)) {
+        // Check required fields and maximum lengths
+        if (!isValidField(name, MAX_NAME_LENGTH)
+                || !isValidEmail(email)
+                || !isValidField(password, MAX_PASSWORD_LENGTH)
+                || !isValidField(
+                    cafeteriaName, MAX_CAFETERIA_NAME_LENGTH)
+                || !isValidField(location, MAX_LOCATION_LENGTH)) {
 
             throw new IllegalArgumentException(
-                "All cafeteria information is required."
+                "Invalid or missing cafeteria information."
             );
         }
 
         // Check minimum password length
-        if (password.length() < 8) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException(
                 "Password must be at least 8 characters."
             );
@@ -376,7 +459,7 @@ public class UserService {
 
         // Normalize user information
         name = name.trim();
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
         cafeteriaName = cafeteriaName.trim();
         location = location.trim();
 
@@ -392,7 +475,7 @@ public class UserService {
 
         // Check user capacity
         if (userCount >= MAX_USERS) {
-        throw new StorageFullException("User storage is full.");
+            throw new StorageFullException("User storage is full.");
         }
 
         // Generate user ID
@@ -429,15 +512,21 @@ public class UserService {
     }
 
     // Login
-    public String login(String email, String password)
-            throws InvalidLoginException {
+    public synchronized String login(
+            String email,
+            String password
+    ) throws InvalidLoginException {
 
         // Check whether the input is valid
-        if (!isValidField(email) || !isValidField(password)) {
-            throw new InvalidLoginException("Invalid email or password.");
+        if (!isValidEmail(email)
+                || !isValidField(password, MAX_PASSWORD_LENGTH)) {
+
+            throw new InvalidLoginException(
+                "Invalid email or password."
+            );
         }
 
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
 
         // Find the user by email
         User foundUser = null;
@@ -451,17 +540,23 @@ public class UserService {
 
         // Check whether the user exists and password is correct
         if (foundUser == null || !foundUser.verifyPassword(password)) {
-            throw new InvalidLoginException("Invalid email or password.");
+            throw new InvalidLoginException(
+                "Invalid email or password."
+            );
         }
 
         // Check whether the account is active
         if (!foundUser.isActive()) {
-            throw new InvalidLoginException("Invalid email or password.");
+            throw new InvalidLoginException(
+                "Invalid email or password."
+            );
         }
 
         // Check session capacity
         if (sessionCount >= MAX_USERS) {
-            throw new IllegalStateException("Too many active sessions.");
+            throw new IllegalStateException(
+                "Too many active sessions."
+            );
         }
 
         // Generate a session token
@@ -476,12 +571,14 @@ public class UserService {
     }
 
     // Authenticate a user using session token
-    public User authenticate(String token)
-        throws InvalidSessionException {
+    public synchronized User authenticate(String token)
+            throws InvalidSessionException {
 
         // Check whether the token is valid
         if (!isValidField(token)) {
-            throw new InvalidSessionException("Invalid session token.");
+            throw new InvalidSessionException(
+                "Invalid session token."
+            );
         }
 
         // Find the session
@@ -492,23 +589,33 @@ public class UserService {
                 User user = sessionUsers[i];
 
                 // Check whether the account is still active
-                if (!user.isActive()) {
-                    throw new InvalidSessionException("Account is inactive.");
+                if (user == null
+                        || findById(user.getUserId()) != user
+                        || !user.isActive()) {
+
+                    throw new InvalidSessionException(
+                        "Invalid or inactive session."
+                    );
                 }
 
                 return user;
             }
         }
 
-        throw new InvalidSessionException("Invalid session token.");
+        throw new InvalidSessionException(
+            "Invalid session token."
+        );
     }
 
     // Logout a user
-    public void logout(String token) throws InvalidSessionException {
+    public synchronized void logout(String token)
+            throws InvalidSessionException {
 
         // Check whether the token is valid
         if (!isValidField(token)) {
-            throw new InvalidSessionException("Invalid session token.");
+            throw new InvalidSessionException(
+                "Invalid session token."
+            );
         }
 
         // Find the session
@@ -531,11 +638,13 @@ public class UserService {
             }
         }
 
-        throw new InvalidSessionException("Invalid session token.");
+        throw new InvalidSessionException(
+            "Invalid session token."
+        );
     }
 
     // Find a user by ID
-    public User findById(String userId) {
+    public synchronized User findById(String userId) {
 
         // Check whether the ID is valid
         if (!isValidField(userId)) {
@@ -550,22 +659,21 @@ public class UserService {
             }
         }
 
-        // User not found
         return null;
     }
 
-
-    
     // Update user profile
-    public void updateProfile(User actor, String name)
+    public synchronized void updateProfile(User actor, String name)
             throws InvalidLoginException, IOException {
 
         // Verify user session
         User user = verifyAuthenticatedUser(actor);
 
         // Check whether the name is valid
-        if (!isValidField(name)) {
-            throw new IllegalArgumentException("Name cannot be empty.");
+        if (!isValidField(name, MAX_NAME_LENGTH)) {
+            throw new IllegalArgumentException(
+                "Name is empty or exceeds 100 characters."
+            );
         }
 
         // Store the old name in case saving fails
@@ -583,21 +691,27 @@ public class UserService {
         }
     }
 
-   
-    public void changePassword(User actor, String oldPassword,
-                                String newPassword)
-            throws InvalidLoginException, IOException {
+    // Change password
+    public synchronized void changePassword(
+            User actor,
+            String oldPassword,
+            String newPassword
+    ) throws InvalidLoginException, IOException {
 
         // Verify user session
         User user = verifyAuthenticatedUser(actor);
 
         // Validate passwords
-        if (!isValidField(oldPassword) || !isValidField(newPassword)) {
-            throw new IllegalArgumentException("Password cannot be empty.");
+        if (!isValidField(oldPassword, MAX_PASSWORD_LENGTH)
+                || !isValidField(newPassword, MAX_PASSWORD_LENGTH)) {
+
+            throw new IllegalArgumentException(
+                "Password is empty or exceeds 128 characters."
+            );
         }
 
         // Check minimum password length
-        if (newPassword.length() < 8) {
+        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException(
                 "Password must be at least 8 characters."
             );
@@ -605,7 +719,9 @@ public class UserService {
 
         // Verify the old password
         if (!user.verifyPassword(oldPassword)) {
-            throw new InvalidLoginException("Incorrect old password.");
+            throw new InvalidLoginException(
+                "Incorrect old password."
+            );
         }
 
         // Generate a new password hash
@@ -624,7 +740,9 @@ public class UserService {
 
         // Invalidate all sessions belonging to this user
         for (int i = sessionCount - 1; i >= 0; i--) {
+
             if (sessionUsers[i] == user) {
+
                 for (int j = i; j < sessionCount - 1; j++) {
                     sessionTokens[j] = sessionTokens[j + 1];
                     sessionUsers[j] = sessionUsers[j + 1];
@@ -635,7 +753,6 @@ public class UserService {
                 sessionUsers[sessionCount] = null;
             }
         }
-
     }
 
     // Verify whether the actor is an authenticated user
@@ -672,8 +789,6 @@ public class UserService {
 
         return user;
     }
-
-
 
     // Verify whether the actor is an authenticated Admin
     private User verifyAdmin(User actor) {
@@ -714,14 +829,10 @@ public class UserService {
         return admin;
     }
 
-
-
-
-
     // List all users (Admin only)
-    public User[] listUsers(User actor) {
+    public synchronized User[] listUsers(User actor) {
 
-        // Verify Admin permission
+        // Verify Admin permission before returning users
         verifyAdmin(actor);
 
         // Copy users into a new array
@@ -734,16 +845,14 @@ public class UserService {
         return result;
     }
 
-
- 
     // Activate or deactivate a user (Admin only)
-    public void setActive(
+    public synchronized void setActive(
             User actor,
             String userId,
             boolean active
     ) throws IOException {
 
-        // Verify Admin permission
+        // Verify Admin permission before looking up target user
         User admin = verifyAdmin(actor);
 
         // Find the target user
@@ -776,8 +885,11 @@ public class UserService {
 
         // Invalidate all sessions when account is deactivated
         if (!active) {
+
             for (int i = sessionCount - 1; i >= 0; i--) {
+
                 if (sessionUsers[i] == target) {
+
                     for (int j = i; j < sessionCount - 1; j++) {
                         sessionTokens[j] = sessionTokens[j + 1];
                         sessionUsers[j] = sessionUsers[j + 1];
@@ -791,11 +903,6 @@ public class UserService {
         }
     }
 
-
-
-
-    
-        
     // Save all users to users.txt
     private void saveUsers() throws IOException {
 
@@ -827,21 +934,17 @@ public class UserService {
 
             if (fieldCount != 9) {
                 throw new IOException(
-                        "Invalid generated record for "
-                        + user.getRole()
+                    "Invalid generated record for "
+                    + user.getRole()
                 );
             }
         }
 
         // Save records
         FileManager.writeAtomically(
-                USER_FILE,
-                records,
-                userCount
+            USER_FILE,
+            records,
+            userCount
         );
     }
-
 }
-
-
-

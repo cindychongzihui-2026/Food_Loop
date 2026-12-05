@@ -1,4 +1,3 @@
-
 package api;
 
 import com.google.gson.Gson;
@@ -70,6 +69,8 @@ public class AuthHandler implements HttpHandler {
             sendError(exchange, 401, "INVALID_SESSION", e.getMessage());
         } catch (InvalidLoginException e) {
             sendError(exchange, 401, "UNAUTHORIZED", e.getMessage());
+        } catch (IllegalStateException e) {
+            sendError(exchange, 409, "SESSION_LIMIT_REACHED", e.getMessage());
         } catch (IllegalArgumentException e) {
             sendError(exchange, 400, "INVALID_INPUT", e.getMessage());
         } catch (Exception e) {
@@ -119,7 +120,8 @@ public class AuthHandler implements HttpHandler {
     // Logout
     private void handleLogout(HttpExchange exchange) throws IOException {
         String authHeader = exchange.getRequestHeaders().getFirst("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null ||
+            !authHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
             sendError(exchange, 401, "INVALID_SESSION", "Missing or invalid session token.");
             return;
         }

@@ -146,7 +146,8 @@ public class UserHandler implements HttpHandler {
         String authHeader = exchange.getRequestHeaders()
                 .getFirst("Authorization");
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null ||
+        !authHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
             throw new InvalidSessionException("Missing or invalid token");
         }
 
@@ -171,8 +172,7 @@ public class UserHandler implements HttpHandler {
                     "Request body cannot be empty.");
         }
 
-        try {
-            JsonReader reader = new JsonReader(new StringReader(body));
+        try (JsonReader reader = new JsonReader(new StringReader(body))) {
             reader.setStrictness(Strictness.STRICT);
 
             JsonElement element = JsonParser.parseReader(reader);
@@ -189,7 +189,7 @@ public class UserHandler implements HttpHandler {
 
             return element.getAsJsonObject();
 
-        } catch (com.google.gson.JsonParseException e) {
+        } catch (IOException | com.google.gson.JsonParseException e) {
             throw new IllegalArgumentException(
                     "Invalid JSON format.");
         }
