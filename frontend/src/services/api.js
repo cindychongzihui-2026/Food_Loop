@@ -17,6 +17,23 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+// Handle invalid or expired sessions globally
+export function handleInvalidSession(response, result, requestToken) {
+  if (
+    response.status === 401 &&
+    result?.error?.code === "INVALID_SESSION"
+  ) {
+    // Ignore an outdated response from an earlier session.
+    if (requestToken && getToken() === requestToken) {
+      clearToken();
+
+      window.dispatchEvent(
+        new Event("foodloop:session-expired")
+      );
+    }
+  }
+}
+
 // Common API request function
 async function request(endpoint, options = {}) {
   const headers = {
@@ -52,6 +69,7 @@ async function request(endpoint, options = {}) {
   }
 
   if (!response.ok) {
+    handleInvalidSession(response, result, token);
     const error = new Error(
       result?.error?.message || "Something went wrong"
     );

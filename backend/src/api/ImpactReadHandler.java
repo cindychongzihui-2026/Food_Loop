@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import exception.AIServiceException;
-import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 import service.ImpactService;
 import service.UserService;
 
@@ -56,7 +56,7 @@ public class ImpactReadHandler implements HttpHandler {
             try {
                 String auth = exchange.getRequestHeaders().getFirst("Authorization");
                 if (auth == null || !auth.startsWith("Bearer ")) {
-                    throw new InvalidLoginException("Sign in first.");
+                    throw new InvalidSessionException("Sign in first.");
                 }
                 var actor = users.authenticate(auth.substring(7).trim());
                 if (summaryRoute) {
@@ -71,9 +71,10 @@ public class ImpactReadHandler implements HttpHandler {
                 } else {
                     response.addProperty("data", api.generateAdvice(actor));
                 }
-            } catch (InvalidLoginException error) {
-                sendError(exchange, 401, "UNAUTHORIZED", error.getMessage());
-                return;
+            } catch (InvalidSessionException error) {
+                sendError(exchange, 401,
+                        "INVALID_SESSION",
+                        "Missing, invalid, or expired session token.");
             } catch (SecurityException error) {
                 sendError(exchange, 403, "FORBIDDEN", error.getMessage());
                 return;

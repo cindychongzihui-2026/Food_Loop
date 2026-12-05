@@ -31,6 +31,29 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
+  // Listen for invalid or expired sessions
+  useEffect(() => {
+
+    function handleSessionExpired() {
+      clearToken();
+      setCurrentUser(null);
+      setCurrentPage("login");
+    }
+
+    window.addEventListener(
+      "foodloop:session-expired",
+      handleSessionExpired
+    );
+
+    return () => {
+      window.removeEventListener(
+        "foodloop:session-expired",
+        handleSessionExpired
+      );
+    };
+
+  }, []);
+
   // Check existing login session
   useEffect(() => {
     async function checkLoginStatus() {
@@ -81,6 +104,13 @@ function App() {
       setCurrentUser(null);
       setCurrentPage("login");
     }
+  }
+
+  // Return to login after changing password
+  function handlePasswordChanged() {
+    clearToken();
+    setCurrentUser(null);
+    setCurrentPage("login");
   }
 
   // Navigation permission checks
@@ -240,6 +270,9 @@ function App() {
             user={currentUser}
             onBack={() => handleNavigate("dashboard")}
             onProfileUpdate={handleProfileUpdate}
+            onChangePassword={() =>
+              handleNavigate("changePassword")
+            }
           />
         );
         break;
@@ -248,6 +281,7 @@ function App() {
         pageContent = (
           <ChangePassword
             onBack={() => handleNavigate("dashboard")}
+            onPasswordChanged={handlePasswordChanged}
           />
         );
         break;

@@ -19,7 +19,7 @@ import model.User;
 import model.Reservation;
 import model.ReservationStatus;
 
-import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 import exception.InvalidReservationException;
 import exception.InvalidQuantityException;
 import exception.InsufficientStockException;
@@ -95,10 +95,10 @@ public class ReservationHandler implements HttpHandler {
                                 sendError(exchange, 404,
                                                 "NOT_FOUND", "Endpoint not found.");
                         }
-                } catch (InvalidLoginException e) {
+                } catch (InvalidSessionException e) {
 
                         sendError(exchange, 401,
-                                        "UNAUTHORIZED", e.getMessage());
+                                        "INVALID_SESSION", e.getMessage());
 
                 } catch (InvalidQuantityException e) {
 
@@ -145,7 +145,7 @@ public class ReservationHandler implements HttpHandler {
 
         // Get reservations belonging to the current user
         private void handleGetReservations(HttpExchange exchange)
-                        throws IOException, InvalidLoginException {
+                        throws IOException, InvalidSessionException {
 
                 User user = getAuthenticatedUser(exchange);
 
@@ -170,7 +170,7 @@ public class ReservationHandler implements HttpHandler {
         // Create a new food reservation
         private void handleCreateReservation(HttpExchange exchange)
                         throws IOException,
-                        InvalidLoginException,
+                        InvalidSessionException,
                         InvalidReservationException,
                         InvalidQuantityException,
                         InsufficientStockException,
@@ -212,7 +212,7 @@ public class ReservationHandler implements HttpHandler {
         // Cancel an existing reservation
         private void handleCancel(HttpExchange exchange)
                         throws IOException,
-                        InvalidLoginException,
+                        InvalidSessionException,
                         InvalidReservationException {
 
                 // 1. Authenticate current user
@@ -264,7 +264,7 @@ public class ReservationHandler implements HttpHandler {
 
         // Confirm food collection
         private void handleCollect(HttpExchange exchange)
-                        throws IOException, InvalidLoginException,
+                        throws IOException, InvalidSessionException,
                         InvalidReservationException {
 
                 User user = getAuthenticatedUser(exchange);
@@ -389,7 +389,7 @@ public class ReservationHandler implements HttpHandler {
 
         // Authenticate the current user
         private User getAuthenticatedUser(HttpExchange exchange)
-                        throws InvalidLoginException {
+                        throws InvalidSessionException {
 
                 String authHeader = exchange.getRequestHeaders()
                                 .getFirst("Authorization");
@@ -397,7 +397,7 @@ public class ReservationHandler implements HttpHandler {
                 if (authHeader == null
                                 || !authHeader.startsWith("Bearer ")) {
 
-                        throw new InvalidLoginException(
+                        throw new InvalidSessionException(
                                         "Missing or invalid authorization token.");
                 }
 
@@ -520,7 +520,7 @@ public class ReservationHandler implements HttpHandler {
         }
 
         private void handleGetReservationOverview(HttpExchange exchange)
-                        throws IOException, InvalidLoginException {
+                        throws IOException, InvalidSessionException {
 
                 User user = getAuthenticatedUser(exchange);
 

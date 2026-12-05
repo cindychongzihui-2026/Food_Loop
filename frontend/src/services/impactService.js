@@ -1,3 +1,5 @@
+import { handleInvalidSession } from "./api";
+
 export async function recordWaste(token, record) {
     const response = await fetch("http://localhost:8080/api/waste", {
         method: "POST",
@@ -11,6 +13,7 @@ export async function recordWaste(token, record) {
     const result = await response.json().catch(() => null);
 
     if (!response.ok) {
+        handleInvalidSession(response, result, token);
         throw new Error(result?.error?.message || `Could not save waste (${response.status}).`);
     }
 
@@ -24,6 +27,7 @@ export async function getWasteRecords(token) {
     const result = await response.json().catch(() => null);
 
     if (!response.ok) {
+        handleInvalidSession(response, result, token);
         throw new Error(result?.error?.message || `Could not load waste records (${response.status}).`);
     }
 
@@ -41,12 +45,13 @@ export async function getImpactSummary(token) {
     const result = await response.json().catch(() => null);
 
     if (!response.ok) {
+        handleInvalidSession(response, result, token);
         throw new Error(result?.error?.message || `Could not load impact (${response.status}).`);
     }
 
     const summary = result?.data;
     if (!Number.isFinite(summary?.mealsRescued)
-            || !Number.isFinite(summary?.moneySavedCents)) {
+        || !Number.isFinite(summary?.moneySavedCents)) {
         throw new Error("The server did not return valid impact totals.");
     }
 
@@ -60,6 +65,7 @@ export async function generateReport(token) {
     const result = await response.json().catch(() => null);
 
     if (!response.ok) {
+        handleInvalidSession(response, result, token);
         throw new Error(result?.error?.message || `Could not load report (${response.status}).`);
     }
 

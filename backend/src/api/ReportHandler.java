@@ -3,7 +3,7 @@ package api;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 import service.ReportService;
 import service.UserService;
 
@@ -47,16 +47,16 @@ public class ReportHandler implements HttpHandler {
                 } else {
                     String auth = exchange.getRequestHeaders().getFirst("Authorization");
                     if (auth == null || !auth.startsWith("Bearer ")) {
-                        throw new InvalidLoginException("Sign in first.");
+                        throw new InvalidSessionException("Sign in first.");
                     }
 
                     var actor = users.authenticate(auth.substring(7).trim());
                     response.addProperty("data", reports.generate(actor));
                     status = 200;
                 }
-            } catch (InvalidLoginException e) {
+            } catch (InvalidSessionException e) {
                 status = 401;
-                response = error("UNAUTHORIZED", e.getMessage());
+                response = error("INVALID_SESSION", e.getMessage());
             } catch (SecurityException e) {
                 status = 403;
                 response = error("FORBIDDEN", e.getMessage());

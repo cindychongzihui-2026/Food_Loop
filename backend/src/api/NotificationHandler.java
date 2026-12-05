@@ -16,7 +16,7 @@ import service.NotificationService;
 import model.User;
 import model.Notification;
 
-import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 import exception.InvalidReservationException;
 
 import java.io.IOException;
@@ -72,10 +72,10 @@ public class NotificationHandler implements HttpHandler {
                                                 "NOT_FOUND", "Endpoint not found.");
                         }
 
-                } catch (InvalidLoginException e) {
+                } catch (InvalidSessionException e) {
 
                         sendError(exchange, 401,
-                                        "UNAUTHORIZED", e.getMessage());
+                                        "INVALID_SESSION", e.getMessage());
 
                 } catch (InvalidReservationException e) {
 
@@ -98,7 +98,7 @@ public class NotificationHandler implements HttpHandler {
 
         // Get all notifications belonging to the current user
         private void handleGetNotifications(HttpExchange exchange)
-                        throws IOException, InvalidLoginException {
+                        throws IOException, InvalidSessionException {
 
                 User user = getAuthenticatedUser(exchange);
 
@@ -118,7 +118,7 @@ public class NotificationHandler implements HttpHandler {
 
         // Mark a notification as read
         private void handleMarkRead(HttpExchange exchange)
-                        throws IOException, InvalidLoginException,
+                        throws IOException, InvalidSessionException,
                         InvalidReservationException {
 
                 User user = getAuthenticatedUser(exchange);
@@ -152,7 +152,7 @@ public class NotificationHandler implements HttpHandler {
 
         // Authenticate the current user
         private User getAuthenticatedUser(HttpExchange exchange)
-                        throws InvalidLoginException {
+                        throws InvalidSessionException {
 
                 String authHeader = exchange.getRequestHeaders()
                                 .getFirst("Authorization");
@@ -160,7 +160,7 @@ public class NotificationHandler implements HttpHandler {
                 if (authHeader == null
                                 || !authHeader.startsWith("Bearer ")) {
 
-                        throw new InvalidLoginException(
+                        throw new InvalidSessionException(
                                         "Missing or invalid authorization token.");
                 }
 

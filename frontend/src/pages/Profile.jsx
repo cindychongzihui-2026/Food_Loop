@@ -3,7 +3,7 @@ import { useState } from "react";
 import { updateProfile } from "../services/api";
 import "./Profile.css";
 
-function Profile({ user, onBack, onProfileUpdate }) {
+function Profile({ user, onBack, onProfileUpdate, onChangePassword }) {
   const [name, setName] = useState(user?.name || "");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -84,6 +84,12 @@ function Profile({ user, onBack, onProfileUpdate }) {
             Back to Dashboard
           </button>
         </form>
+        <button
+          type="button"
+          onClick={onChangePassword}
+        >
+          Change Password
+        </button>
       </section>
     </main>
   );

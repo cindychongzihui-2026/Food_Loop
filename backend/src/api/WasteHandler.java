@@ -7,7 +7,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonElement;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 import exception.InvalidWasteRecordException;
 import model.User;
 import model.WasteRecord;
@@ -50,7 +50,7 @@ public class WasteHandler implements HttpHandler {
             try {
                 String authorization = exchange.getRequestHeaders().getFirst("Authorization");
                 if (authorization == null || !authorization.startsWith("Bearer ")) {
-                    throw new InvalidLoginException("Sign in first.");
+                    throw new InvalidSessionException("Sign in first.");
                 }
 
                 User actor = users.authenticate(authorization.substring(7).trim());
@@ -92,8 +92,8 @@ public class WasteHandler implements HttpHandler {
                     }
                     default -> error(exchange, 405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
                 }
-            } catch (InvalidLoginException e) {
-                error(exchange, 401, "UNAUTHORIZED", e.getMessage());
+            } catch (InvalidSessionException e) {
+                error(exchange, 401, "INVALID_SESSION", e.getMessage());
             } catch (SecurityException e) {
                 error(exchange, 403, "FORBIDDEN", e.getMessage());
             } catch (InvalidWasteRecordException e) {
