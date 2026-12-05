@@ -1,5 +1,4 @@
-﻿
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -11,6 +10,14 @@ import ReservationPage from "./pages/reservation/ReservationPage";
 import NotificationPage from "./pages/notification/NotificationPage";
 
 import AppLayout from "./components/AppLayout";
+
+// Member 4: Sustainability and AI
+import WasteTracking from "./pages/impact/WasteTracking.jsx";
+import WasteHistory from "./pages/impact/WasteHistory.jsx";
+import SustainabilityReport from "./pages/impact/SustainabilityReport.jsx";
+import StudentImpact from "./pages/impact/StudentImpact.jsx";
+import CafeteriaImpact from "./pages/impact/CafeteriaImpact.jsx";
+import AIAdvisor from "./pages/ai/AIAdvisor.jsx";
 
 import {
   logout,
@@ -77,27 +84,57 @@ function App() {
   }
 
   // Navigation permission checks
+  function canAccessPage(page, role) {
+    const commonPages = [
+      "dashboard",
+      "profile",
+      "changePassword",
+      "impact-dashboard",
+    ];
+
+    if (commonPages.includes(page)) {
+      return true;
+    }
+
+    if (role === "STUDENT" || role === "CAFETERIA") {
+      if (
+        page === "reservations" ||
+        page === "notifications"
+      ) {
+        return true;
+      }
+    }
+
+    if (role === "CAFETERIA") {
+      const cafeteriaPages = [
+        "waste-add",
+        "waste-history",
+        "sustainability-report",
+        "ai-advisor",
+      ];
+
+      if (cafeteriaPages.includes(page)) {
+        return true;
+      }
+    }
+
+    if (
+      role === "ADMIN" &&
+      page === "sustainability-report"
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
   function handleNavigate(page) {
     if (!currentUser) {
       setCurrentPage("login");
       return;
     }
 
-    const role = currentUser.role;
-
-    if (
-      page === "dashboard" ||
-      page === "profile" ||
-      page === "changePassword"
-    ) {
-      setCurrentPage(page);
-      return;
-    }
-
-    if (
-      (role === "STUDENT" || role === "CAFETERIA") &&
-      (page === "reservations" || page === "notifications")
-    ) {
+    if (canAccessPage(page, currentUser.role)) {
       setCurrentPage(page);
     }
   }
@@ -138,79 +175,120 @@ function App() {
     );
   }
 
+  const role = currentUser.role;
+  const token = getToken();
+
   // Protected page content
   let pageContent;
 
-  switch (currentPage) {
-    case "dashboard":
-      if (currentUser.role === "ADMIN") {
-        pageContent = (
-          <AdminDashboard
-            user={currentUser}
-            onLogout={handleLogout}
-          />
-        );
-      } else {
-        pageContent = (
-          <Dashboard
-            user={currentUser}
-            onLogout={handleLogout}
-            onEditProfile={() => handleNavigate("profile")}
-            onChangePassword={() => handleNavigate("changePassword")}
-            onViewReservations={() => handleNavigate("reservations")}
-            onViewNotifications={() => handleNavigate("notifications")}
-          />
-        );
-      }
-      break;
+  if (canAccessPage(currentPage, role)) {
+    switch (currentPage) {
+      case "dashboard":
+        if (role === "ADMIN") {
+          pageContent = (
+            <AdminDashboard
+              user={currentUser}
+              onLogout={handleLogout}
+            />
+          );
+        } else {
+          pageContent = (
+            <Dashboard
+              user={currentUser}
+              onLogout={handleLogout}
+              onEditProfile={() =>
+                handleNavigate("profile")
+              }
+              onChangePassword={() =>
+                handleNavigate("changePassword")
+              }
+              onViewReservations={() =>
+                handleNavigate("reservations")
+              }
+              onViewNotifications={() =>
+                handleNavigate("notifications")
+              }
+            />
+          );
+        }
+        break;
 
-    case "reservations":
-      if (
-        currentUser.role === "STUDENT" ||
-        currentUser.role === "CAFETERIA"
-      ) {
+      case "reservations":
         pageContent = (
           <ReservationPage
-            role={currentUser.role}
+            role={role}
             onBack={() => handleNavigate("dashboard")}
           />
         );
-      }
-      break;
+        break;
 
-    case "notifications":
-      if (
-        currentUser.role === "STUDENT" ||
-        currentUser.role === "CAFETERIA"
-      ) {
+      case "notifications":
         pageContent = (
           <NotificationPage
             onBack={() => handleNavigate("dashboard")}
           />
         );
-      }
-      break;
+        break;
 
-    case "profile":
-      pageContent = (
-        <Profile
-          user={currentUser}
-          onBack={() => handleNavigate("dashboard")}
-          onProfileUpdate={handleProfileUpdate}
-        />
-      );
-      break;
+      case "profile":
+        pageContent = (
+          <Profile
+            user={currentUser}
+            onBack={() => handleNavigate("dashboard")}
+            onProfileUpdate={handleProfileUpdate}
+          />
+        );
+        break;
 
-    case "changePassword":
-      pageContent = (
-        <ChangePassword
-          onBack={() => handleNavigate("dashboard")}
-        />
-      );
-      break;
+      case "changePassword":
+        pageContent = (
+          <ChangePassword
+            onBack={() => handleNavigate("dashboard")}
+          />
+        );
+        break;
 
-    default:
-      break;
+      // Member 4: Sustainability dashboard
+      case "impact-dashboard":
+        pageContent =
+          role === "STUDENT" ? (
+            <StudentImpact token={token} />
+          ) : (
+            <CafeteriaImpact token={token} />
+          );
+        break;
+
+      // Member 4: Waste tracking
+      case "waste-add":
+        pageContent = (
+          <WasteTracking token={token} />
+        );
+        break;
+
+      // Member 4: Waste history
+      case "waste-history":
+        pageContent = (
+          <WasteHistory token={token} />
+        );
+        break;
+
+      // Member 4: Sustainability report
+      case "sustainability-report":
+        pageContent = (
+          <SustainabilityReport token={token} />
+        );
+        break;
+
+      // Member 4: AI advisor
+      case "ai-advisor":
+        pageContent = (
+          <AIAdvisor token={token} />
+        );
+        break;
+
+      default:
+        break;
+    }
   }
 
   // Invalid or unavailable page

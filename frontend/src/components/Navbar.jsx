@@ -67,6 +67,50 @@ export function NavIcon({ name, size = 22 }) {
                     <path d="m16 8-3 5-5 3 3-5Z" />
                 </>
             )}
+            {name === "impact" && (
+                <>
+                    <path d="M20 4C8 3 3 9 5 15c2 7 15 7 15-11Z" />
+                    <path d="M4 21 15 10" />
+                </>
+            )}
+
+            {name === "waste" && (
+                <>
+                    <path d="M3 6h18M9 6V3h6v3" />
+                    <path d="m5 6 1 15h12l1-15" />
+                    <path d="M10 10v7M14 10v7" />
+                </>
+            )}
+
+            {name === "history" && (
+                <>
+                    <path d="M3 12a9 9 0 1 0 3-7" />
+                    <path d="M3 4v7h7" />
+                    <path d="M12 7v5l3 2" />
+                </>
+            )}
+
+            {name === "report" && (
+                <>
+                    <path d="M5 3h10l4 4v14H5Z" />
+                    <path d="M14 3v5h5M8 12h8M8 16h8" />
+                </>
+            )}
+
+            {name === "ai" && (
+                <>
+                    <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />
+                    <path d="M19 2v4M17 4h4" />
+                </>
+            )}
+
+            {name === "more" && (
+                <>
+                    <circle cx="5" cy="12" r="1" />
+                    <circle cx="12" cy="12" r="1" />
+                    <circle cx="19" cy="12" r="1" />
+                </>
+            )}
         </svg>
     );
 }

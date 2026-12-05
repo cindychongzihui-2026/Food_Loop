@@ -34,6 +34,20 @@ public class Main {
 
                 reservationService.load();
                 reservationService.expireDue();
+                  service.ImpactService impactService = new service.ImpactService(reservationService);
+        impactService.load();
+
+        api.ImpactAPI impactAPI = new api.ImpactAPI(
+                impactService, new service.AIService(impactService));
+        service.ReportService reportService = new service.ReportService(impactService);
+
+        server.createContext("/api/waste", new api.WasteHandler(userService, impactAPI));
+        server.createContext("/api/reports", new api.ReportHandler(userService, reportService));
+
+        api.ImpactReadHandler impactHandler =
+                new api.ImpactReadHandler(userService, impactService, impactAPI);
+        server.createContext("/api/impact", impactHandler);
+        server.createContext("/api/ai/advice", impactHandler);
 
                 // Authentication API
                 server.createContext(

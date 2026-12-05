@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { NavIcon } from "./Navbar";
 
 import {
@@ -13,14 +13,72 @@ function BottomNav({
     currentPage,
     onNavigate,
 }) {
+    const [moreOpen, setMoreOpen] = useState(false);
+
     const items = getNavigationItems(user.role);
+
+    const hasMore = items.length > 5;
+
+    const mainItems = hasMore
+        ? items.slice(0, 4)
+        : items;
+
+    const moreItems = hasMore
+        ? items.slice(4)
+        : [];
+
+    const moreActive = moreItems.some((item) =>
+        isNavigationActive(item.page, currentPage)
+    );
+
+    function navigateTo(page) {
+        setMoreOpen(false);
+        onNavigate(page);
+    }
 
     return (
         <nav
             className="fl-bottom-nav"
             aria-label="Mobile navigation"
+            onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                    setMoreOpen(false);
+                }
+            }}
         >
-            {items.map((item) => {
+            {hasMore && moreOpen && (
+                <div
+                    className="fl-mobile-more-menu"
+                    id="fl-mobile-more-menu"
+                >
+                    <h3>More features</h3>
+
+                    {moreItems.map((item) => {
+                        const active = isNavigationActive(
+                            item.page,
+                            currentPage
+                        );
+
+                        return (
+                            <button
+                                key={item.page}
+                                type="button"
+                                className={`fl-more-link ${active ? "active" : ""
+                                    }`}
+                                aria-current={
+                                    active ? "page" : undefined
+                                }
+                                onClick={() => navigateTo(item.page)}
+                            >
+                                <NavIcon name={item.icon} />
+                                <span>{item.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {mainItems.map((item) => {
                 const active = isNavigationActive(
                     item.page,
                     currentPage
@@ -32,8 +90,10 @@ function BottomNav({
                         type="button"
                         className={`fl-bottom-nav-item ${active ? "active" : ""
                             }`}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => onNavigate(item.page)}
+                        aria-current={
+                            active ? "page" : undefined
+                        }
+                        onClick={() => navigateTo(item.page)}
                     >
                         <span className="fl-bottom-nav-icon">
                             <NavIcon name={item.icon} size={22} />
@@ -43,6 +103,25 @@ function BottomNav({
                     </button>
                 );
             })}
+
+            {hasMore && (
+                <button
+                    type="button"
+                    className={`fl-bottom-nav-item ${moreActive || moreOpen ? "active" : ""
+                        }`}
+                    aria-expanded={moreOpen}
+                    aria-controls={
+                        moreOpen ? "fl-mobile-more-menu" : undefined
+                    }
+                    onClick={() => setMoreOpen(!moreOpen)}
+                >
+                    <span className="fl-bottom-nav-icon">
+                        <NavIcon name="more" size={22} />
+                    </span>
+
+                    <span>More</span>
+                </button>
+            )}
         </nav>
     );
 }

@@ -1,212 +1,196 @@
 .fl-navbar {
     position: sticky;
     top: 0;
-    z-index: 100;
-    width: 100%;
-    background: var(--primary);
-    color: white;
-    box-shadow: 0 3px 12px rgba(24, 62, 48, 0.12);
+    height: 100dvh;
+    width: 244px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 30;
 }
 
 .fl-navbar-inner {
-    width: 100%;
-    max-width: 1440px;
-    min-height: 78px;
+    height: 100%;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 12px 32px;
-    margin: 0 auto;
+    flex-direction: column;
+    padding: 28px 16px 20px;
+    gap: 28px;
 }
-
-.fl-navbar button {
-    font-family: inherit;
-    cursor: pointer;
-}
-
-/* Brand */
 
 .fl-nav-brand {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 0;
-    border: none;
+    gap: 12px;
+    padding: 8px;
+    border: 0;
     background: transparent;
-    color: white;
+    color: var(--primary);
     text-align: left;
-    flex-shrink: 0;
+    cursor: pointer;
 }
 
 .fl-nav-brand-icon {
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 13px;
-    background: var(--lime);
-    color: var(--primary-dark);
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--primary-light);
 }
 
-.fl-nav-brand-text {
+.fl-nav-brand-text,
+.fl-nav-user-details {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    min-width: 0;
 }
 
 .fl-nav-brand-text strong {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: -0.8px;
-    line-height: 1;
 }
 
 .fl-nav-brand-text small {
-    color: #D5E7D8;
-    font-size: 10px;
-    letter-spacing: 0.4px;
+    font-size: 11px;
+    color: var(--text-secondary);
 }
 
-/* Desktop Navigation */
-
 .fl-desktop-navigation {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     gap: 6px;
 }
 
 .fl-nav-link {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: none;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 0;
     border-radius: 10px;
     background: transparent;
-    color: #E3EDE4;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background var(--transition),
-        color var(--transition);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 180ms ease;
+}
+
+.fl-nav-link svg {
+    flex-shrink: 0;
 }
 
 .fl-nav-link:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+    background: #F3F5F2;
+    color: var(--primary);
 }
 
 .fl-nav-link.active {
-    background: var(--lime);
-    color: var(--primary-dark);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
 }
-
-/* Account */
 
 .fl-nav-account {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-width: 0;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
 }
 
 .fl-nav-profile {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 1;
     min-width: 0;
     padding: 0;
-    border: none;
     background: transparent;
-    color: white;
+    border: 0;
     text-align: left;
+    cursor: pointer;
 }
 
 .fl-nav-avatar {
-    width: 39px;
-    height: 39px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border-radius: 50%;
     background: var(--primary-light);
     color: var(--primary);
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.fl-nav-user-details {
-    min-width: 0;
-    max-width: 120px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    font-weight: 700;
 }
 
 .fl-nav-user-details strong {
+    font-size: 13px;
+    color: var(--text-primary);
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12px;
+    text-overflow: ellipsis;
 }
 
 .fl-nav-user-details small {
-    color: #CDEB9B;
-    font-size: 9px;
-    letter-spacing: 0.7px;
+    font-size: 10px;
+    color: var(--text-secondary);
 }
 
 .fl-nav-logout {
-    width: 40px;
-    height: 40px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
+    border: 0;
+    border-radius: 9px;
     background: transparent;
-    color: white;
+    color: var(--text-secondary);
+    cursor: pointer;
 }
 
 .fl-nav-logout:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--danger-bg);
+    color: var(--danger);
 }
 
-/* Tablet */
+/* Mobile header */
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
+    .fl-navbar {
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
     .fl-navbar-inner {
-        padding: 12px 20px;
-        gap: 14px;
-    }
-
-    .fl-nav-user-details {
-        display: none;
-    }
-
-    .fl-nav-link {
-        padding: 10px;
-    }
-}
-
-/* Mobile */
-
-@media (max-width: 900px) {
-    .fl-navbar-inner {
-        min-height: 68px;
-        padding: 10px 16px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        gap: 12px;
     }
 
     .fl-desktop-navigation {
         display: none;
+    }
+
+    .fl-nav-brand {
+        padding: 0;
+        gap: 8px;
+    }
+
+    .fl-nav-brand-text strong {
+        font-size: 19px;
     }
 
     .fl-nav-brand-icon {
@@ -214,21 +198,12 @@
         height: 38px;
     }
 
-    .fl-nav-brand-text strong {
-        font-size: 22px;
-    }
-
     .fl-nav-account {
-        gap: 8px;
+        padding: 0;
+        border: 0;
     }
 
-    .fl-nav-avatar {
-        width: 34px;
-        height: 34px;
-    }
-
-    .fl-nav-logout {
-        width: 34px;
-        height: 34px;
+    .fl-nav-user-details {
+        display: none;
     }
 }
