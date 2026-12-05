@@ -1,56 +1,32 @@
-﻿import "./Dashboard.css";
+﻿import StudentDashboard from "./StudentDashboard";
+import CafeteriaDashboard from "./CafeteriaDashboard";
 
 function Dashboard({
   user,
-  onLogout,
-  onEditProfile,
-  onChangePassword,
   onViewReservations,
-  onViewNotifications
+  onViewImpact,
+  onNavigate,
 }) {
-  return (
-    <main className="dashboard-page">
-      <section className="dashboard-card">
+  if (user?.role === "STUDENT") {
+    return (
+      <StudentDashboard
+        user={user}
+        onViewReservations={onViewReservations}
+        onViewImpact={onViewImpact}
+      />
+    );
+  }
 
-        <div className="dashboard-logo">FoodLoop</div>
+  if (user?.role === "CAFETERIA") {
+    return (
+      <CafeteriaDashboard
+        user={user}
+        onNavigate={onNavigate}
+      />
+    );
+  }
 
-        <h1>Welcome, {user?.name || "User"}!</h1>
-
-        <p className="dashboard-description">
-          Welcome to your FoodLoop dashboard.
-        </p>
-
-        <div className="dashboard-info">
-          <p><strong>Name:</strong> {user?.name || "-"}</p>
-          <p><strong>Email:</strong> {user?.email || "-"}</p>
-          <p><strong>Role:</strong> {user?.role || "-"}</p>
-        </div>
-
-        <button onClick={onViewReservations}>
-          {user?.role === "CAFETERIA"
-            ? "Incoming Reservations"
-            : "My Reservations"}
-        </button>
-
-        <button onClick={onViewNotifications}>
-          Notifications
-        </button>
-
-        <button onClick={onEditProfile}>
-          Edit Profile
-        </button>
-
-        <button onClick={onChangePassword}>
-          Change Password
-        </button>
-
-        <button onClick={onLogout}>
-          Logout
-        </button>
-
-      </section>
-    </main>
-  );
+  return <p>Dashboard unavailable.</p>;
 }
 
 export default Dashboard;

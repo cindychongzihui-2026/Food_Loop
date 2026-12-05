@@ -17,6 +17,7 @@ import service.ReservationService;
 
 import model.User;
 import model.Reservation;
+import model.ReservationStatus;
 
 import exception.InvalidLoginException;
 import exception.InvalidReservationException;
@@ -27,6 +28,8 @@ import exception.StorageFullException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class ReservationHandler implements HttpHandler {
 
@@ -67,6 +70,10 @@ public class ReservationHandler implements HttpHandler {
                                         && method.equalsIgnoreCase("GET")) {
 
                                 handleGetReservations(exchange);
+                        } else if (path.equals("/api/reservations/overview")
+                                        && method.equalsIgnoreCase("GET")) {
+
+                                handleGetReservationOverview(exchange);
 
                         } else if (path.equals("/api/reservations")
                                         && method.equalsIgnoreCase("POST")) {
@@ -510,5 +517,131 @@ public class ReservationHandler implements HttpHandler {
 
                         output.write(data);
                 }
+        }
+
+        private void handleGetReservationOverview(HttpExchange exchange)
+                        throws IOException, InvalidLoginException {
+
+                User user = getAuthenticatedUser(exchange);
+
+                if (!user.getRole().equals("STUDENT")
+                                && !user.getRole().equals("CAFETERIA")) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only students and cafeterias can access this overview.");
+                        return;
+                }
+
+                reservationService.expireDue();
+
+                Reservation[] reservations = reservationService.listFor(user);
+
+                int activeOrders = 0;
+
+                Reservation nextCollection = null;
+
+                LocalDate today = LocalDate.now();
+                LocalDate firstDay = today.minusDays(6);
+
+                long[] weeklyMeals = new long[7];
+
+                // Calculate student statistics
+                for (int i = 0; i < reservations.length; i++) {
+
+                        Reservation r = reservations[i];
+
+                        // Active orders and nearest collection
+                        if (r.getStatus() == ReservationStatus.RESERVED) {
+
+                                activeOrders++;
+
+                                if (nextCollection == null
+                                                || r.getCollectionDeadline().isBefore(
+                                                                nextCollection.getCollectionDeadline())) {
+
+                                        nextCollection = r;
+                                }
+                        }
+
+                        // Meals collected during the last seven days
+                        if (r.getStatus() == ReservationStatus.COLLECTED
+                                        && r.getCollectedAt() != null) {
+
+                                LocalDate collectedDate = r.getCollectedAt().toLocalDate();
+
+                                long dayIndex = ChronoUnit.DAYS.between(
+                                                firstDay, collectedDate);
+
+                                if (dayIndex >= 0 && dayIndex < 7) {
+                                        weeklyMeals[(int) dayIndex] += r.getQuantity();
+                                }
+                        }
+                }
+
+                // Sort reservations from newest to oldest
+                // Insertion sort using a plain Java array
+                for (int i = 1; i < reservations.length; i++) {
+
+                        Reservation current = reservations[i];
+
+                        int j = i - 1;
+
+                        while (j >= 0
+                                        && reservations[j].getReservedAt()
+                                                        .isBefore(current.getReservedAt())) {
+
+                                reservations[j + 1] = reservations[j];
+                                j--;
+                        }
+
+                        reservations[j + 1] = current;
+                }
+
+                // Prepare weekly chart data
+                JsonArray weekly = new JsonArray();
+
+                for (int i = 0; i < 7; i++) {
+
+                        JsonObject day = new JsonObject();
+
+                        day.addProperty(
+                                        "date",
+                                        firstDay.plusDays(i).toString());
+
+                        day.addProperty(
+                                        "mealsRescued",
+                                        weeklyMeals[i]);
+
+                        weekly.add(day);
+                }
+
+                // Latest five reservations
+                JsonArray recent = new JsonArray();
+
+                for (int i = 0; i < Math.min(5, reservations.length); i++) {
+
+                        recent.add(toJson(reservations[i]));
+                }
+
+                JsonObject data = new JsonObject();
+
+                data.addProperty("activeOrders", activeOrders);
+
+                data.add("weekly", weekly);
+
+                data.add("recentReservations", recent);
+
+                if (nextCollection == null) {
+                        data.add("nextCollection", JsonNull.INSTANCE);
+                } else {
+                        data.add("nextCollection", toJson(nextCollection));
+                }
+
+                JsonObject response = new JsonObject();
+
+                response.add("data", data);
+
+                sendResponse(exchange, 200, response);
         }
 }

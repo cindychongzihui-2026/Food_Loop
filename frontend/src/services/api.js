@@ -175,3 +175,7 @@ export async function markNotificationRead(notificationId) {
     }
   );
 }
+// Student dashboard overview
+export async function getReservationOverview() {
+  return request("/reservations/overview");
+}

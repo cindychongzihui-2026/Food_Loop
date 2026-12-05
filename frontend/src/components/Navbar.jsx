@@ -5,6 +5,7 @@ import {
 } from "./NavigationItems";
 
 import "./Navbar.css";
+import FoodLoopLogo from "../assets/foodloop-logo.png";
 
 export function NavIcon({ name, size = 22 }) {
     return (
@@ -134,14 +135,11 @@ function Navbar({
                     onClick={() => onNavigate("dashboard")}
                     aria-label="FoodLoop home"
                 >
-                    <span className="fl-nav-brand-icon">
-                        <NavIcon name="leaf" size={25} />
-                    </span>
-
-                    <span className="fl-nav-brand-text">
-                        <strong>FoodLoop</strong>
-                        <small>Universiti Malaya</small>
-                    </span>
+                    <img
+                        src={FoodLoopLogo}
+                        alt="FoodLoop Logo"
+                        className="fl-brand-logo"
+                    />
                 </button>
 
                 {/* Desktop Navigation */}

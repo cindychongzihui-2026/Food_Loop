@@ -208,6 +208,10 @@ function App() {
               onViewNotifications={() =>
                 handleNavigate("notifications")
               }
+              onViewImpact={() =>
+                handleNavigate("impact-dashboard")
+              }
+              onNavigate={handleNavigate}
             />
           );
         }

@@ -1,0 +1,496 @@
+.sd-page {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #24352B;
+}
+
+/* Header */
+
+.sd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 8px 0;
+}
+
+.sd-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: #438B68;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.sd-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    overflow-wrap: anywhere;
+}
+
+.sd-header p {
+    margin: 0;
+    color: #66756B;
+    font-size: 14px;
+}
+
+/* Buttons */
+
+.sd-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 11px 20px;
+    background: #245D43;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 180ms ease;
+}
+
+.sd-primary-button:hover {
+    background: #183E30;
+}
+
+.sd-text-button {
+    padding: 6px 0;
+    background: transparent;
+    border: none;
+    color: #245D43;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sd-text-button:hover {
+    text-decoration: underline;
+}
+
+/* Statistics */
+
+.sd-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.sd-stat-card,
+.sd-card {
+    min-width: 0;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #E6EBE4;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(36, 53, 43, 0.025);
+}
+
+.sd-stat-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #66756B;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sd-stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #E5F1D9;
+    border-radius: 12px;
+    color: #245D43;
+}
+
+.sd-stat-card h2 {
+    margin: 18px 0 6px;
+    color: #24352B;
+    font-size: clamp(25px, 3vw, 34px);
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.sd-stat-card p {
+    margin: 0;
+    color: #66756B;
+    font-size: 12px;
+}
+
+/* Sections */
+
+.sd-middle-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.sd-section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sd-section-heading h2 {
+    margin: 0 0 6px;
+    color: #24352B;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.sd-section-heading p {
+    margin: 0;
+    color: #66756B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Weekly chart */
+
+.sd-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    padding: 20px 4px 4px;
+}
+
+.sd-chart-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.sd-bar-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 36px;
+    height: 150px;
+    background: #F0F4EE;
+    border-radius: 7px;
+}
+
+.sd-chart-bar {
+    position: relative;
+    width: 100%;
+    background: #438B68;
+    border-radius: 7px;
+}
+
+.sd-chart-bar span {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #245D43;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sd-chart-day {
+    color: #66756B;
+    font-size: 11px;
+}
+
+/* Next Collection */
+
+.sd-next-order {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.sd-next-order h3 {
+    margin: 4px 0 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.sd-next-order p {
+    margin: 0;
+    color: #66756B;
+    font-size: 13px;
+}
+
+.sd-deadline {
+    margin-top: 4px;
+    color: #66756B;
+    font-size: 12px;
+}
+
+.sd-next-order strong {
+    font-size: 14px;
+}
+
+.sd-next-order button {
+    margin-top: 10px;
+    width: 100%;
+}
+
+.sd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 155px;
+    padding: 20px 8px;
+    text-align: center;
+}
+
+.sd-empty-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+    background: #E5F1D9;
+    color: #245D43;
+    border-radius: 20px;
+}
+
+.sd-empty h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.sd-empty p {
+    max-width: 220px;
+    margin: 0;
+    color: #66756B;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Recent Reservations */
+
+.sd-table-wrapper {
+    overflow-x: auto;
+}
+
+.sd-table {
+    width: 100%;
+    min-width: 590px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.sd-table th {
+    padding: 14px 12px;
+    background: #F5F7F4;
+    color: #66756B;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sd-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.sd-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.sd-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #EDF0EB;
+    vertical-align: middle;
+}
+
+.sd-table tr:last-child td {
+    border-bottom: none;
+}
+
+.sd-food-name {
+    display: block;
+    max-width: 210px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Reservation status */
+
+.sd-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+    text-transform: capitalize;
+}
+
+.sd-status.collected {
+    background: #E5F1D9;
+    color: #245D43;
+}
+
+.sd-status.reserved {
+    background: #FFF1D6;
+    color: #956217;
+}
+
+.sd-status.cancelled {
+    background: #FCE7E5;
+    color: #B33D36;
+}
+
+.sd-status.expired {
+    background: #EEF0ED;
+    color: #66756B;
+}
+
+/* Sustainability Tip */
+
+.sd-tip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #E5F1D9;
+    border-radius: 14px;
+    color: #245D43;
+}
+
+.sd-tip-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.sd-tip h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+}
+
+.sd-tip p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Loading and Error */
+
+.sd-message,
+.sd-error {
+    padding: 24px;
+    background: white;
+    border: 1px solid #E6EBE4;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.sd-message {
+    color: #66756B;
+}
+
+.sd-error {
+    color: #B33D36;
+}
+
+.sd-error button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #245D43;
+    color: white;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+    .sd-middle-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sd-stat-heading {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sd-stat-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 767px) {
+    .sd-page {
+        gap: 18px;
+    }
+
+    .sd-header {
+        gap: 14px;
+    }
+
+    .sd-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .sd-stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .sd-stat-card,
+    .sd-card {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .sd-middle-grid {
+        gap: 16px;
+    }
+
+    .sd-chart {
+        gap: 8px;
+    }
+
+    .sd-bar-track {
+        height: 125px;
+        max-width: 30px;
+    }
+
+    .sd-section-heading h2 {
+        font-size: 15px;
+    }
+
+    .sd-tip {
+        align-items: flex-start;
+        padding: 18px;
+    }
+}
