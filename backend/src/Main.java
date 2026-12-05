@@ -9,6 +9,7 @@ import api.AuthHandler;
 import api.UserHandler;
 import api.AdminHandler;
 import api.ReservationHandler;
+import api.FoodAPI;
 
 import service.NotificationService;
 import api.NotificationHandler;
@@ -34,20 +35,19 @@ public class Main {
 
                 reservationService.load();
                 reservationService.expireDue();
-                  service.ImpactService impactService = new service.ImpactService(reservationService);
-        impactService.load();
+                service.ImpactService impactService = new service.ImpactService(reservationService);
+                impactService.load();
 
-        api.ImpactAPI impactAPI = new api.ImpactAPI(
-                impactService, new service.AIService(impactService));
-        service.ReportService reportService = new service.ReportService(impactService);
+                api.ImpactAPI impactAPI = new api.ImpactAPI(
+                                impactService, new service.AIService(impactService));
+                service.ReportService reportService = new service.ReportService(impactService);
 
-        server.createContext("/api/waste", new api.WasteHandler(userService, impactAPI));
-        server.createContext("/api/reports", new api.ReportHandler(userService, reportService));
+                server.createContext("/api/waste", new api.WasteHandler(userService, impactAPI));
+                server.createContext("/api/reports", new api.ReportHandler(userService, reportService));
 
-        api.ImpactReadHandler impactHandler =
-                new api.ImpactReadHandler(userService, impactService, impactAPI);
-        server.createContext("/api/impact", impactHandler);
-        server.createContext("/api/ai/advice", impactHandler);
+                api.ImpactReadHandler impactHandler = new api.ImpactReadHandler(userService, impactService, impactAPI);
+                server.createContext("/api/impact", impactHandler);
+                server.createContext("/api/ai/advice", impactHandler);
 
                 // Authentication API
                 server.createContext(
@@ -73,6 +73,16 @@ public class Main {
 
                 server.createContext("/api/reservations",
                                 new ReservationHandler(userService, reservationService));
+
+                // Food Management API
+                FoodAPI foodAPI = new FoodAPI(
+                                foodService,
+                                userService,
+                                reservationService);
+
+                server.createContext("/api/foods", foodAPI);
+
+                server.createContext("/api/cafeteria/foods", foodAPI);
 
                 // Hello test API
                 server.createContext("/api/hello", exchange -> {

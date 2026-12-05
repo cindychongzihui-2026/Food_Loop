@@ -756,4 +756,21 @@ public class ReservationService {
         reservations = loaded;
         reservationCount = count;
     }
+
+    public synchronized boolean hasPendingReservations(String foodId) {
+
+        for (int i = 0; i < reservationCount; i++) {
+
+            Reservation reservation = reservations[i];
+
+            if (reservation.getFoodId().equals(foodId)
+                    && reservation.getStatus() == ReservationStatus.RESERVED
+                    && !reservation.isExpired()) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
