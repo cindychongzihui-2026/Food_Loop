@@ -3,8 +3,8 @@ package api;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonElement;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -69,11 +69,6 @@ public class AuthHandler implements HttpHandler {
                         "NOT_FOUND", "Endpoint not found.");
             }
 
-        } catch (JsonParseException | IllegalStateException e) {
-
-            sendError(exchange, 400,
-                    "INVALID_JSON", "Invalid JSON request.");
-
         } catch (DuplicateUserException e) {
 
             sendError(exchange, 409,
@@ -81,7 +76,7 @@ public class AuthHandler implements HttpHandler {
 
         } catch (StorageFullException e) {
 
-            sendError(exchange, 500,
+            sendError(exchange, 409,
                     "STORAGE_FULL", e.getMessage());
 
         } catch (InvalidLoginException e) {

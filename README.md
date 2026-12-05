@@ -224,6 +224,6 @@ Do not commit real passwords or credentials to Git.
 
 - Do not commit generated files, local user data, or passwords to Git.
 
-- Confirm that the use of the Gson external library complies with the course requirements.
+- Gson is used from `backend/lib/gson-2.13.2.jar`. Its use has not been confirmed with the lecturer; check the course rules before submission. The compile and run commands above include the JAR.
 
 
