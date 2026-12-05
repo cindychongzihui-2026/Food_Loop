@@ -27,6 +27,8 @@ function App() {
         setCurrentUser(user);
         setCurrentPage("dashboard");
       } catch (error) {
+        console.error("Authentication check failed:", error);
+
         clearToken();
         setCurrentUser(null);
         setCurrentPage("login");
@@ -58,6 +60,12 @@ function App() {
       setCurrentUser(null);
       setCurrentPage("login");
     }
+  }
+
+  function handlePasswordChanged() {
+    clearToken();
+    setCurrentUser(null);
+    setCurrentPage("login");
   }
 
   if (checkingAuth) {
@@ -104,6 +112,7 @@ function App() {
       {currentPage === "changePassword" && currentUser && (
         <ChangePassword
           onBack={() => setCurrentPage("dashboard")}
+          onPasswordChanged={handlePasswordChanged}
         />
       )}
     </>

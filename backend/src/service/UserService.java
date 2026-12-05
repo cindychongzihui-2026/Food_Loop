@@ -10,6 +10,7 @@ import util.PasswordUtil;
 
 import exception.DuplicateUserException;
 import exception.InvalidLoginException;
+import exception.InvalidSessionException;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -285,6 +286,13 @@ public class UserService {
             );
         }
 
+        // Check minimum password length
+        if (password.length() < 8) {
+            throw new IllegalArgumentException(
+                "Password must be at least 8 characters."
+            );
+        }
+
         // Normalize user information
         name = name.trim();
         email = email.trim().toLowerCase();
@@ -356,6 +364,13 @@ public class UserService {
 
             throw new IllegalArgumentException(
                 "All cafeteria information is required."
+            );
+        }
+
+        // Check minimum password length
+        if (password.length() < 8) {
+            throw new IllegalArgumentException(
+                "Password must be at least 8 characters."
             );
         }
 
@@ -462,11 +477,11 @@ public class UserService {
 
     // Authenticate a user using session token
     public User authenticate(String token)
-            throws InvalidLoginException {
+        throws InvalidSessionException {
 
         // Check whether the token is valid
         if (!isValidField(token)) {
-            throw new InvalidLoginException("Invalid session token.");
+            throw new InvalidSessionException("Invalid session token.");
         }
 
         // Find the session
@@ -478,22 +493,22 @@ public class UserService {
 
                 // Check whether the account is still active
                 if (!user.isActive()) {
-                    throw new InvalidLoginException("Account is inactive.");
+                    throw new InvalidSessionException("Account is inactive.");
                 }
 
                 return user;
             }
         }
 
-        throw new InvalidLoginException("Invalid session token.");
+        throw new InvalidSessionException("Invalid session token.");
     }
 
     // Logout a user
-    public void logout(String token) throws InvalidLoginException {
+    public void logout(String token) throws InvalidSessionException {
 
         // Check whether the token is valid
         if (!isValidField(token)) {
-            throw new InvalidLoginException("Invalid session token.");
+            throw new InvalidSessionException("Invalid session token.");
         }
 
         // Find the session
@@ -516,7 +531,7 @@ public class UserService {
             }
         }
 
-        throw new InvalidLoginException("Invalid session token.");
+        throw new InvalidSessionException("Invalid session token.");
     }
 
     // Find a user by ID
@@ -570,7 +585,7 @@ public class UserService {
 
    
     public void changePassword(User actor, String oldPassword,
-                            String newPassword)
+                                String newPassword)
             throws InvalidLoginException, IOException {
 
         // Verify user session
@@ -579,6 +594,13 @@ public class UserService {
         // Validate passwords
         if (!isValidField(oldPassword) || !isValidField(newPassword)) {
             throw new IllegalArgumentException("Password cannot be empty.");
+        }
+
+        // Check minimum password length
+        if (newPassword.length() < 8) {
+            throw new IllegalArgumentException(
+                "Password must be at least 8 characters."
+            );
         }
 
         // Verify the old password
@@ -592,16 +614,29 @@ public class UserService {
         // Keep the old hash for rollback
         String oldHash = user.updatePasswordHash(newHash);
 
-        // Save changes
+        // Save changes first
         try {
             saveUsers();
         } catch (IOException e) {
             user.updatePasswordHash(oldHash);
             throw e;
         }
+
+        // Invalidate all sessions belonging to this user
+        for (int i = sessionCount - 1; i >= 0; i--) {
+            if (sessionUsers[i] == user) {
+                for (int j = i; j < sessionCount - 1; j++) {
+                    sessionTokens[j] = sessionTokens[j + 1];
+                    sessionUsers[j] = sessionUsers[j + 1];
+                }
+
+                sessionCount--;
+                sessionTokens[sessionCount] = null;
+                sessionUsers[sessionCount] = null;
+            }
+        }
+
     }
-
-
 
     // Verify whether the actor is an authenticated user
     private User verifyAuthenticatedUser(User actor)
@@ -737,6 +772,22 @@ public class UserService {
         } catch (IOException e) {
             target.setActive(oldStatus);
             throw e;
+        }
+
+        // Invalidate all sessions when account is deactivated
+        if (!active) {
+            for (int i = sessionCount - 1; i >= 0; i--) {
+                if (sessionUsers[i] == target) {
+                    for (int j = i; j < sessionCount - 1; j++) {
+                        sessionTokens[j] = sessionTokens[j + 1];
+                        sessionUsers[j] = sessionUsers[j + 1];
+                    }
+
+                    sessionCount--;
+                    sessionTokens[sessionCount] = null;
+                    sessionUsers[sessionCount] = null;
+                }
+            }
         }
     }
 

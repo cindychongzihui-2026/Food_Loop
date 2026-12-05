@@ -3,7 +3,7 @@ import { useState } from "react";
 import { changePassword } from "../services/api";
 import "./ChangePassword.css";
 
-function ChangePassword({ onBack }) {
+function ChangePassword({ onBack, onPasswordChanged }) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -13,7 +13,6 @@ function ChangePassword({ onBack }) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event) {
@@ -32,14 +31,15 @@ function ChangePassword({ onBack }) {
     try {
       setLoading(true);
       setError("");
-      setSuccess("");
 
       await changePassword(oldPassword, newPassword);
 
-      setSuccess("Password changed successfully.");
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
+
+      // Clear the old session and return to Login.
+      onPasswordChanged();
     } catch (err) {
       setError(err.message || "Failed to change password.");
     } finally {
@@ -137,14 +137,11 @@ function ChangePassword({ onBack }) {
             />
             <PasswordEye
               visible={showConfirmPassword}
-              onToggle={() =>
-                setShowConfirmPassword(!showConfirmPassword)
-              }
+              onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
             />
           </div>
 
           {error && <p className="password-error">{error}</p>}
-          {success && <p className="password-success">{success}</p>}
 
           <button type="submit" disabled={loading}>
             {loading ? "Saving..." : "Change Password"}
