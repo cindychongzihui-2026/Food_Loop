@@ -3,11 +3,15 @@ package service;
 import model.FoodItem;
 import model.Cafeteria;
 import java.time.LocalDateTime;
+import exception.InvalidFoodException;
+import java.nio.file.Path;
 
 public class FoodServiceTest {
     public static void main(String[] args) {
 
-        FoodService service = new FoodService();
+        FoodService service = new FoodService(
+    Path.of("data", "foods-test.txt")
+);
 
 FoodItem[] savedFoods = service.listOwned(
     new Cafeteria(
@@ -82,7 +86,7 @@ for (FoodItem food : savedFoods) {
         FoodItem[] results = service.browse(
             "Chicken",
             "Rice",
-            "default"
+            "deadlineAsc"
         );
 
         System.out.println("Test 3: Browse Food");
@@ -192,7 +196,7 @@ for (FoodItem food : savedFoods) {
 
             System.out.println("FAIL: Empty ID accepted.");
 
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFoodException e) {
             System.out.println("PASS: Empty ID rejected.");
         }
 
@@ -208,7 +212,7 @@ for (FoodItem food : savedFoods) {
 
             System.out.println("FAIL: Invalid quantity accepted.");
 
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFoodException e) {
             System.out.println("PASS: Invalid quantity rejected.");
         }
 

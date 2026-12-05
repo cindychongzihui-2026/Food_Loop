@@ -1,9 +1,13 @@
 package service;
 
 import model.FoodItem;
+import exception.ExpiredFoodException;
+import exception.InvalidFoodException;
+import exception.StorageFullException;
 import model.User;
 import model.Cafeteria;
 import util.IDGenerator;
+import util.FileManager;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,69 +18,88 @@ import java.time.LocalDateTime;
 public class FoodService {
 
     private static final int MAX_FOODS = 1000;
-    private final Path dataFile = Path.of("data", "foods.txt");
+    private final Path dataFile;
 
     private FoodItem[] foods;
 
     private int foodCount;
 
     public FoodService() {
-        foods = new FoodItem[MAX_FOODS];
-        foodCount = 0;
+    this(Path.of("data", "foods.txt"));
+}
 
-        try {
+FoodService(Path dataFile) {
+    this.dataFile = dataFile;
+    foods = new FoodItem[MAX_FOODS];
+    foodCount = 0;
 
-        Files.createDirectories(dataFile.getParent());
-
-        if (!Files.exists(dataFile)) {
-
-            Files.createFile(dataFile);
-
-        }
+    try {
+        FileManager.ensureFileExists(dataFile.toString());
 
     } catch (IOException e) {
-
         throw new IllegalStateException(
-
             "Could not create food data file.", e
-
         );
-
     }
 
     loadFromFile();
-
-    }
+}
 
 public FoodItem addFood(User actor, FoodItem food) {
 
     if (!(actor instanceof Cafeteria)) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Only cafeteria users can add food."
         );
     }
 
     if (!actor.isActive()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Inactive cafeteria account."
         );
     }
 
     if (food == null) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food information cannot be empty."
         );
     }
 
     if (foodCount >= MAX_FOODS) {
-        throw new IllegalStateException(
+        throw new StorageFullException(
             "Food storage is full."
         );
     }
 
     if (!food.getCafeteriaId().equals(actor.getUserId())) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "You cannot add food for another cafeteria."
+        );
+    }
+
+    if (food.getInitialQuantity() != food.getAvailableQuantity()) {
+        throw new InvalidFoodException(
+            "New food must start with its full quantity."
+        );
+    }
+
+    if (!food.isActive()) {
+        throw new InvalidFoodException(
+            "New food listing must be active."
+        );
+    }
+
+    LocalDateTime now = LocalDateTime.now();
+
+    if (food.getPreparedAt().isAfter(now)) {
+        throw new InvalidFoodException(
+            "Preparation time cannot be in the future."
+        );
+    }
+
+    if (!food.getCollectionDeadline().isAfter(now)) {
+        throw new ExpiredFoodException(
+            "Collection deadline must be in the future."
         );
     }
 
@@ -89,30 +112,24 @@ public FoodItem addFood(User actor, FoodItem food) {
         food.getOriginalPriceCents(),
         food.getDiscountedPriceCents(),
         food.getInitialQuantity(),
-        food.getAvailableQuantity(),
+        food.getInitialQuantity(),
         food.getPreparedAt(),
         food.getCollectionDeadline(),
         food.getAllergens(),
         food.getDietaryInfo(),
-        food.isActive()
+        true
     );
 
     foods[foodCount] = newFood;
     foodCount++;
 
     try {
-
-    saveToFile();
-
-} catch (IllegalStateException e) {
-
-    foodCount--;
-
-    foods[foodCount] = null;
-
-    throw e;
-
-}
+        saveToFile();
+    } catch (IllegalStateException e) {
+        foodCount--;
+        foods[foodCount] = null;
+        throw e;
+    }
 
     return newFood;
 }
@@ -120,25 +137,25 @@ public FoodItem addFood(User actor, FoodItem food) {
 public FoodItem updateFood(User actor, String foodId, FoodItem updatedFood) {
 
     if (!(actor instanceof Cafeteria)) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Only cafeteria users can update food."
         );
     }
 
     if (!actor.isActive()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Inactive cafeteria account."
         );
     }
 
     if (foodId == null || foodId.trim().isEmpty()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food ID cannot be empty."
         );
     }
 
     if (updatedFood == null) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Updated food information cannot be empty."
         );
     }
@@ -148,17 +165,25 @@ public FoodItem updateFood(User actor, String foodId, FoodItem updatedFood) {
         if (foods[i].getFoodId().equals(foodId)) {
 
             if (!foods[i].getCafeteriaId().equals(actor.getUserId())) {
-                throw new IllegalArgumentException(
+                throw new InvalidFoodException(
                     "You cannot update another cafeteria's food."
                 );
             }
 
             if (!updatedFood.getCafeteriaId().equals(actor.getUserId())) {
-                throw new IllegalArgumentException(
+                throw new InvalidFoodException(
                     "Invalid cafeteria ownership."
                 );
             }
 
+            // Do not allow normal updates to reactivate food.
+            if (updatedFood.isActive() != foods[i].isActive()) {
+                throw new InvalidFoodException(
+                    "Food active status cannot be changed through update."
+                );
+            }
+
+            // Keep the original preparation time and collection deadline.
             FoodItem replacement = new FoodItem(
                 foods[i].getFoodId(),
                 foods[i].getCafeteriaId(),
@@ -169,46 +194,47 @@ public FoodItem updateFood(User actor, String foodId, FoodItem updatedFood) {
                 updatedFood.getDiscountedPriceCents(),
                 foods[i].getInitialQuantity(),
                 foods[i].getAvailableQuantity(),
-                updatedFood.getPreparedAt(),
-                updatedFood.getCollectionDeadline(),
+                foods[i].getPreparedAt(),
+                foods[i].getCollectionDeadline(),
                 updatedFood.getAllergens(),
                 updatedFood.getDietaryInfo(),
-                updatedFood.isActive()
+                foods[i].isActive()
             );
 
             FoodItem oldFood = foods[i];
 
-foods[i] = replacement;
+            foods[i] = replacement;
 
-try {
-    saveToFile();
-} catch (IllegalStateException e) {
-    foods[i] = oldFood;
-    throw e;
-}
+            try {
+                saveToFile();
+            } catch (IllegalStateException e) {
+                foods[i] = oldFood;
+                throw e;
+            }
+
             return replacement;
         }
     }
 
-    throw new IllegalArgumentException("Food item not found.");
+    throw new InvalidFoodException("Food item not found.");
 }
 
 public void deactivateFood(User actor, String foodId) {
 
     if (!(actor instanceof Cafeteria)) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Only cafeteria users can deactivate food."
         );
     }
 
     if (!actor.isActive()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Inactive cafeteria account."
         );
     }
 
     if (foodId == null || foodId.trim().isEmpty()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food ID cannot be empty."
         );
     }
@@ -218,8 +244,14 @@ public void deactivateFood(User actor, String foodId) {
         if (foods[i].getFoodId().equals(foodId)) {
 
             if (!foods[i].getCafeteriaId().equals(actor.getUserId())) {
-                throw new IllegalArgumentException(
+                throw new InvalidFoodException(
                     "You cannot deactivate another cafeteria's food."
+                );
+            }
+
+            if (!foods[i].isActive()) {
+                throw new InvalidFoodException(
+                    "Food is already inactive."
                 );
             }
 
@@ -242,26 +274,26 @@ public void deactivateFood(User actor, String foodId) {
                 false
             );
 
-foods[i] = deactivatedFood;
+            foods[i] = deactivatedFood;
 
-try {
-    saveToFile();
-} catch (IllegalStateException e) {
-    foods[i] = oldFood;
-    throw e;
-}
+            try {
+                saveToFile();
+            } catch (IllegalStateException e) {
+                foods[i] = oldFood;
+                throw e;
+            }
 
-return;
+            return;
         }
     }
 
-    throw new IllegalArgumentException("Food item not found.");
+    throw new InvalidFoodException("Food item not found.");
 }
 
 public FoodItem findById(String id) {
 
     if (id == null || id.trim().isEmpty()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food ID cannot be empty."
         );
     }
@@ -273,33 +305,35 @@ public FoodItem findById(String id) {
         }
     }
 
-    throw new IllegalArgumentException(
+    throw new InvalidFoodException(
         "Food item not found."
     );
 }
 
 public FoodItem[] browse(String query, String category, String sort) {
 
-    if (query != null && query.contains("|")) {
-        throw new IllegalArgumentException(
+    if (query != null && (query.contains("|")
+            || query.contains("\n") || query.contains("\r"))) {
+        throw new InvalidFoodException(
             "Search query contains invalid characters."
         );
     }
 
-    if (category != null && category.contains("|")) {
-        throw new IllegalArgumentException(
+    if (category != null && (category.contains("|")
+            || category.contains("\n") || category.contains("\r"))) {
+        throw new InvalidFoodException(
             "Category contains invalid characters."
         );
     }
 
     if (sort == null || sort.trim().isEmpty()) {
-        sort = "default";
+        sort = "deadlineAsc";
     }
 
-    if (!sort.equalsIgnoreCase("default")
-            && !sort.equalsIgnoreCase("price_asc")
-            && !sort.equalsIgnoreCase("price_desc")) {
-        throw new IllegalArgumentException(
+    if (!sort.equalsIgnoreCase("deadlineAsc")
+            && !sort.equalsIgnoreCase("priceAsc")
+            && !sort.equalsIgnoreCase("priceDesc")) {
+        throw new InvalidFoodException(
             "Invalid sorting option."
         );
     }
@@ -311,22 +345,23 @@ public FoodItem[] browse(String query, String category, String sort) {
 
         FoodItem food = foods[i];
 
-        if (!food.isActive()) {
+        if (!food.isActive() || !food.isAvailable() || food.isExpired()) {
             continue;
         }
 
-        if (!food.isAvailable()) {
-            continue;
-        }
+        if (query != null && !query.trim().isEmpty()) {
 
-        if (food.isExpired()) {
-            continue;
-        }
+            String searchText = query.trim().toLowerCase();
 
-        if (query != null && !query.trim().isEmpty()
-                && !food.getFoodName().toLowerCase()
-                .contains(query.trim().toLowerCase())) {
-            continue;
+            boolean nameMatches = food.getFoodName()
+                    .toLowerCase().contains(searchText);
+
+            boolean descriptionMatches = food.getDescription()
+                    .toLowerCase().contains(searchText);
+
+            if (!nameMatches && !descriptionMatches) {
+                continue;
+            }
         }
 
         if (category != null && !category.trim().isEmpty()
@@ -338,23 +373,33 @@ public FoodItem[] browse(String query, String category, String sort) {
         resultCount++;
     }
 
+    // Sort the results.
     for (int i = 0; i < resultCount - 1; i++) {
 
         for (int j = 0; j < resultCount - 1 - i; j++) {
 
             boolean shouldSwap = false;
 
-            if (sort.equalsIgnoreCase("price_asc")) {
+            if (sort.equalsIgnoreCase("priceAsc")) {
+
                 shouldSwap = results[j].getDiscountedPriceCents()
                         > results[j + 1].getDiscountedPriceCents();
             }
 
-            if (sort.equalsIgnoreCase("price_desc")) {
+            else if (sort.equalsIgnoreCase("priceDesc")) {
+
                 shouldSwap = results[j].getDiscountedPriceCents()
                         < results[j + 1].getDiscountedPriceCents();
             }
 
+            else if (sort.equalsIgnoreCase("deadlineAsc")) {
+
+                shouldSwap = results[j].getCollectionDeadline()
+                        .isAfter(results[j + 1].getCollectionDeadline());
+            }
+
             if (shouldSwap) {
+
                 FoodItem temp = results[j];
                 results[j] = results[j + 1];
                 results[j + 1] = temp;
@@ -374,13 +419,13 @@ public FoodItem[] browse(String query, String category, String sort) {
 public FoodItem[] listOwned(User actor) {
 
     if (!(actor instanceof Cafeteria)) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Only cafeteria users can view their food listings."
         );
     }
 
     if (!actor.isActive()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Inactive cafeteria account."
         );
     }
@@ -409,13 +454,13 @@ public FoodItem[] listOwned(User actor) {
 public void reduceStock(String foodId, int quantity) {
 
     if (foodId == null || foodId.trim().isEmpty()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food ID cannot be empty."
         );
     }
 
     if (quantity <= 0) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Quantity must be greater than zero."
         );
     }
@@ -427,19 +472,25 @@ public void reduceStock(String foodId, int quantity) {
             FoodItem food = foods[i];
 
             if (!food.isActive()) {
-                throw new IllegalArgumentException(
+                throw new InvalidFoodException(
                     "Food listing is inactive."
                 );
             }
 
             if (food.isExpired()) {
-                throw new IllegalArgumentException(
+                throw new ExpiredFoodException(
                     "Food listing has expired."
                 );
             }
 
+            if (!food.isAvailable()) {
+                throw new InvalidFoodException(
+                    "Food is currently unavailable."
+                );
+            }
+
             if (food.getAvailableQuantity() < quantity) {
-                throw new IllegalArgumentException(
+                throw new InvalidFoodException(
                     "Not enough food available."
                 );
             }
@@ -447,21 +498,17 @@ public void reduceStock(String foodId, int quantity) {
             food.reduceStock(quantity);
 
             try {
+                saveToFile();
+            } catch (IllegalStateException e) {
+                food.restoreStock(quantity);
+                throw e;
+            }
 
-    saveToFile();
-
-} catch (IllegalStateException e) {
-
-    food.restoreStock(quantity);
-
-    throw e;
-
-}
             return;
         }
     }
 
-    throw new IllegalArgumentException(
+    throw new InvalidFoodException(
         "Food item not found."
     );
 }
@@ -469,13 +516,13 @@ public void reduceStock(String foodId, int quantity) {
 public void restoreStock(String foodId, int quantity) {
 
     if (foodId == null || foodId.trim().isEmpty()) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Food ID cannot be empty."
         );
     }
 
     if (quantity <= 0) {
-        throw new IllegalArgumentException(
+        throw new InvalidFoodException(
             "Quantity must be greater than zero."
         );
     }
@@ -486,81 +533,64 @@ public void restoreStock(String foodId, int quantity) {
 
             FoodItem food = foods[i];
 
-            food.restoreStock(quantity);
+            try {
+                food.restoreStock(quantity);
+            } catch (IllegalArgumentException e) {
+                throw new InvalidFoodException(e.getMessage());
+            }
 
             try {
+                saveToFile();
+            } catch (IllegalStateException e) {
 
-    saveToFile();
+                food.reduceStock(quantity);
 
-} catch (IllegalStateException e) {
+                throw e;
+            }
 
-    food.reduceStock(quantity);
-
-    throw e;
-
-}
             return;
         }
     }
 
-    throw new IllegalArgumentException(
+    throw new InvalidFoodException(
         "Food item not found."
     );
 }
 
 private void saveToFile() {
 
-    StringBuilder data = new StringBuilder();
+    String[] lines = new String[foodCount];
 
     for (int i = 0; i < foodCount; i++) {
 
         FoodItem food = foods[i];
 
-        data.append(food.getFoodId()).append("|")
-            .append(food.getCafeteriaId()).append("|")
-            .append(food.getFoodName()).append("|")
-            .append(food.getDescription()).append("|")
-            .append(food.getCategory()).append("|")
-            .append(food.getOriginalPriceCents()).append("|")
-            .append(food.getDiscountedPriceCents()).append("|")
-            .append(food.getInitialQuantity()).append("|")
-            .append(food.getAvailableQuantity()).append("|")
-            .append(food.getPreparedAt()).append("|")
-            .append(food.getCollectionDeadline()).append("|")
-            .append(food.getAllergens()).append("|")
-            .append(food.getDietaryInfo()).append("|")
-            .append(food.isActive())
-            .append(System.lineSeparator());
+        lines[i] =
+            food.getFoodId() + "|" +
+            food.getCafeteriaId() + "|" +
+            food.getFoodName() + "|" +
+            food.getDescription() + "|" +
+            food.getCategory() + "|" +
+            food.getOriginalPriceCents() + "|" +
+            food.getDiscountedPriceCents() + "|" +
+            food.getInitialQuantity() + "|" +
+            food.getAvailableQuantity() + "|" +
+            food.getPreparedAt() + "|" +
+            food.getCollectionDeadline() + "|" +
+            food.getAllergens() + "|" +
+            food.getDietaryInfo() + "|" +
+            food.isActive();
     }
-
-    Path tempFile = dataFile.resolveSibling("foods.tmp");
 
     try {
 
-        Files.writeString(
-            tempFile,
-            data.toString(),
-            StandardCharsets.UTF_8
+        FileManager.writeLines(
+            dataFile.toString(),
+            lines,
+            foodCount
         );
 
-        try {
-            Files.move(
-                tempFile,
-                dataFile,
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE
-            );
-
-        } catch (IOException e) {
-
-            Files.move(
-                tempFile,
-                dataFile,
-                StandardCopyOption.REPLACE_EXISTING
-            );
-        }
-
-    } catch (IOException e) {
+    } catch (IOException | IllegalArgumentException e) {
 
         throw new IllegalStateException(
             "Could not save food data.", e
@@ -577,8 +607,12 @@ private void loadFromFile() {
 
         int lineNumber = 0;
 
-        for (String line : Files.readAllLines(
-                dataFile, StandardCharsets.UTF_8)) {
+        String[] lines = FileManager.readLines(
+            dataFile.toString(),
+            MAX_FOODS
+        );
+
+        for (String line : lines) {
 
             lineNumber++;
 
@@ -594,13 +628,8 @@ private void loadFromFile() {
                 );
             }
 
-            if (loadedCount >= MAX_FOODS) {
-                throw new IllegalStateException(
-                    "Food storage capacity exceeded."
-                );
-            }
-
             for (int i = 0; i < loadedCount; i++) {
+
                 if (loadedFoods[i].getFoodId().equals(fields[0])) {
                     throw new IllegalStateException(
                         "Duplicate food ID at line " + lineNumber
@@ -610,6 +639,7 @@ private void loadFromFile() {
 
             if (!fields[13].equals("true")
                     && !fields[13].equals("false")) {
+
                 throw new IllegalStateException(
                     "Invalid active value at line " + lineNumber
                 );
