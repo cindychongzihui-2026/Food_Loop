@@ -51,6 +51,11 @@ public class AdminHandler implements HttpHandler {
 
                 handleListUsers(exchange);
 
+            } else if (path.equals("/api/admin/users/overview")
+                    && method.equalsIgnoreCase("GET")) {
+
+                handleUserOverview(exchange);
+
             } else if (path.startsWith("/api/admin/users/")
                     && method.equalsIgnoreCase("PATCH")) {
 
@@ -172,18 +177,16 @@ public class AdminHandler implements HttpHandler {
         return userService.authenticate(token);
     }
 
-        private JsonObject readJson(HttpExchange exchange)
+    private JsonObject readJson(HttpExchange exchange)
             throws IOException {
 
         String body = new String(
                 exchange.getRequestBody().readAllBytes(),
-                StandardCharsets.UTF_8
-        );
+                StandardCharsets.UTF_8);
 
         if (body.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Request body cannot be empty."
-            );
+                    "Request body cannot be empty.");
         }
 
         JsonElement parsed;
@@ -196,8 +199,7 @@ public class AdminHandler implements HttpHandler {
 
         if (!parsed.isJsonObject()) {
             throw new IllegalArgumentException(
-                    "JSON body must be an object."
-            );
+                    "JSON body must be an object.");
         }
 
         return parsed.getAsJsonObject();
@@ -216,15 +218,13 @@ public class AdminHandler implements HttpHandler {
 
         if (user instanceof Student) {
 
-            result.matricNo =
-                    ((Student) user).getMatricNo();
+            result.matricNo = ((Student) user).getMatricNo();
 
         } else if (user instanceof Cafeteria) {
 
             Cafeteria cafeteria = (Cafeteria) user;
 
-            result.cafeteriaName =
-                    cafeteria.getCafeteriaName();
+            result.cafeteriaName = cafeteria.getCafeteriaName();
 
             result.location = cafeteria.getLocation();
         }
@@ -320,5 +320,53 @@ public class AdminHandler implements HttpHandler {
             this.code = code;
             this.message = message;
         }
+    }
+
+    private void handleUserOverview(HttpExchange exchange)
+            throws IOException, InvalidLoginException {
+
+        User admin = getAuthenticatedUser(exchange);
+
+        User[] users = userService.listUsers(admin);
+
+        int activeCount = 0;
+        int inactiveCount = 0;
+        int studentCount = 0;
+        int cafeteriaCount = 0;
+
+        PublicUser[] publicUsers = new PublicUser[users.length];
+
+        for (int i = 0; i < users.length; i++) {
+
+            User user = users[i];
+
+            publicUsers[i] = toPublicUser(user);
+
+            if (user.isActive()) {
+                activeCount++;
+            } else {
+                inactiveCount++;
+            }
+
+            if (user.getRole().equals("STUDENT")) {
+                studentCount++;
+
+            } else if (user.getRole().equals("CAFETERIA")) {
+                cafeteriaCount++;
+            }
+        }
+
+        JsonObject data = new JsonObject();
+
+        data.addProperty("totalUsers", users.length);
+        data.addProperty("activeUsers", activeCount);
+        data.addProperty("inactiveUsers", inactiveCount);
+        data.addProperty("studentCount", studentCount);
+        data.addProperty("cafeteriaCount", cafeteriaCount);
+
+        data.add("users", gson.toJsonTree(publicUsers));
+
+        sendSuccess(exchange, 200,
+                new DataResponse(data));
     }
 }

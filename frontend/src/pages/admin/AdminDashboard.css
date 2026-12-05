@@ -1,271 +1,188 @@
-﻿.admin-page {
-  min-height: 100vh;
-  background-color: #F5F1E8;
-  padding: 30px 5%;
-  color: #344E41;
-}
+﻿/* Campus Sustainability */
 
-.admin-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 28px;
-  background-color: #FFFFFF;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(52, 78, 65, 0.08);
-}
-
-.admin-logo {
-  font-size: 26px;
-  font-weight: 700;
-  color: #344E41;
-}
-
-.admin-label {
-  display: inline-block;
-  margin-top: 4px;
-  color: #A3B18A;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.admin-logout,
-.admin-refresh {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  background-color: #344E41;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.admin-logout:hover,
-.admin-refresh:hover {
-  background-color: #263B31;
-}
-
-.admin-refresh:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.admin-content {
-  max-width: 1200px;
-  margin: 40px auto;
-}
-
-.admin-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 28px;
-}
-
-.admin-heading h1 {
-  margin: 0 0 8px;
-  font-size: 30px;
-  color: #344E41;
-}
-
-.admin-heading p {
-  margin: 0;
-  color: #777777;
-}
-
-.admin-stats {
+.ad-impact-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.admin-stat-card {
-  padding: 24px;
-  background-color: #FFFFFF;
+.ad-impact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #E6EBE4;
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(52, 78, 65, 0.06);
+  background: #F5F8F2;
 }
 
-.admin-stat-card span {
+.ad-impact-card>div {
+  min-width: 0;
+}
+
+.ad-impact-card p {
+  margin: 0 0 8px;
+  color: #66756B;
+  font-size: 12px;
+}
+
+.ad-impact-card strong {
   display: block;
-  margin-bottom: 12px;
-  color: #777777;
-  font-size: 14px;
+  color: #245D43;
+  font-size: 23px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
-.admin-stat-card strong {
-  font-size: 30px;
-  color: #344E41;
+.ad-report-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 
-.admin-users-card {
-  padding: 28px;
-  background-color: #FFFFFF;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(52, 78, 65, 0.06);
-}
+/* User Management */
 
-.admin-users-card h2 {
-  margin: 0 0 22px;
-  font-size: 21px;
-  color: #344E41;
-}
-
-.admin-table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.admin-table th {
-  padding: 15px 14px;
-  background-color: #F5F1E8;
-  color: #344E41;
-  font-size: 13px;
-  font-weight: 700;
+.ad-user-count {
+  padding: 7px 12px;
+  background: #E5F1D9;
+  color: #245D43;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.admin-table td {
-  padding: 16px 14px;
-  border-bottom: 1px solid #EEEEEE;
-  color: #555555;
-  font-size: 14px;
+.ad-table {
+  min-width: 760px;
 }
 
-.admin-role {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 20px;
-  background-color: #E8EDDF;
-  color: #344E41;
-  font-size: 12px;
+.ad-table td {
+  padding: 16px 12px;
+  overflow-wrap: anywhere;
+}
+
+.ad-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ad-user-cell strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ad-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #E5F1D9;
+  color: #245D43;
+  font-size: 14px;
   font-weight: 700;
 }
 
-.admin-status {
-  display: inline-block;
-  padding: 5px 11px;
-  border-radius: 20px;
-  font-size: 12px;
+.ad-role {
+  color: #66756B;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
-.admin-status.active {
-  background-color: #E4F1E5;
-  color: #367044;
-}
+/* Account Actions */
 
-.admin-status.inactive {
-  background-color: #FCE9E5;
-  color: #B34B3D;
-}
-
-.admin-action {
+.ad-account-button {
+  min-width: 100px;
+  min-height: 34px;
   padding: 8px 12px;
-  border: none;
-  border-radius: 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.admin-action.deactivate {
-  background-color: #FCE9E5;
-  color: #B34B3D;
+.ad-account-button.deactivate {
+  background: #FCE7E5;
+  color: #B33D36;
 }
 
-.admin-action.activate {
-  background-color: #E4F1E5;
-  color: #367044;
+.ad-account-button.deactivate:hover:not(:disabled) {
+  background: #F8D2CF;
 }
 
-.admin-action:disabled {
+.ad-account-button.activate {
+  background: #E5F1D9;
+  color: #245D43;
+}
+
+.ad-account-button.activate:hover:not(:disabled) {
+  background: #D5E8C9;
+}
+
+.ad-account-button:disabled,
+.ad-page .sd-primary-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.admin-message {
-  padding: 25px 0;
-  color: #777777;
-  text-align: center;
+.ad-current {
+  color: #66756B;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
-.admin-error {
-  padding: 12px 15px;
-  border-radius: 8px;
-  background-color: #FCE9E5;
-  color: #B34B3D;
-  font-size: 14px;
+/* Feedback */
+
+.ad-feedback {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
-@media (max-width: 768px) {
-  .admin-page {
-    padding: 18px 4%;
-  }
-
-  .admin-content {
-    margin-top: 28px;
-  }
-
-  .admin-heading h1 {
-    font-size: 24px;
-  }
-
-  .admin-stats {
-    gap: 10px;
-  }
-
-  .admin-stat-card {
-    padding: 16px 12px;
-  }
-
-  .admin-stat-card strong {
-    font-size: 24px;
-  }
-
-  .admin-stat-card span {
-    font-size: 12px;
-  }
-
-  .admin-users-card {
-    padding: 20px 14px;
-  }
+.ad-feedback.success {
+  background: #E5F1D9;
+  color: #245D43;
 }
 
-@media (max-width: 480px) {
-  .admin-header {
-    padding: 15px;
-  }
+.ad-feedback.error {
+  background: #FCE7E5;
+  color: #B33D36;
+}
 
-  .admin-logo {
-    font-size: 22px;
-  }
+.ad-error-text {
+  margin-bottom: 16px;
+  color: #B33D36;
+  font-size: 13px;
+}
 
-  .admin-heading {
-    align-items: flex-start;
-  }
+/* Responsive */
 
-  .admin-heading h1 {
-    font-size: 21px;
-  }
+@media (max-width: 1100px) {
 
-  .admin-stats {
+  .ad-impact-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .admin-stat-card {
-    padding: 15px 18px;
+@media (max-width: 767px) {
+
+  .ad-impact-card {
+    padding: 16px;
+  }
+
+  .ad-impact-card strong {
+    font-size: 20px;
+  }
+
+  .ad-report-action button {
+    width: 100%;
   }
 }

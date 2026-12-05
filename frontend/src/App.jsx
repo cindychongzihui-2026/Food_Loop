@@ -188,7 +188,7 @@ function App() {
           pageContent = (
             <AdminDashboard
               user={currentUser}
-              onLogout={handleLogout}
+              onNavigate={handleNavigate}
             />
           );
         } else {

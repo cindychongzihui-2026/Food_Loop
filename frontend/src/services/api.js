@@ -179,3 +179,7 @@ export async function markNotificationRead(notificationId) {
 export async function getReservationOverview() {
   return request("/reservations/overview");
 }
+// Admin dashboard overview
+export async function getAdminOverview() {
+  return request("/admin/users/overview");
+}
