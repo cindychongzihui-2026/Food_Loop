@@ -1,0 +1,33 @@
+.fl-app-layout {
+    display: grid;
+    grid-template-columns: 244px minmax(0, 1fr);
+    min-height: 100dvh;
+    background: #F3F5F2;
+}
+
+.fl-app-content {
+    min-width: 0;
+    width: 100%;
+    padding: 32px;
+}
+
+/* Tablet and small desktop */
+
+@media (min-width: 768px) and (max-width: 1100px) {
+    .fl-app-content {
+        padding: 24px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .fl-app-layout {
+        display: block;
+        min-height: 100dvh;
+    }
+
+    .fl-app-content {
+        padding: 20px 16px calc(100px + env(safe-area-inset-bottom, 0px));
+    }
+}

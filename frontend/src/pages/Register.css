@@ -1,0 +1,438 @@
+﻿/* ========================================
+   FoodLoop - Register Page
+   ======================================== */
+
+.register-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  background: #FFFEFB;
+  font-family: var(--font-body);
+}
+
+/* ========================================
+   Full Width Banner
+   ======================================== */
+
+.register-banner-section {
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.register-banner-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ========================================
+   Registration Form
+   ======================================== */
+
+.register-form-panel {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 40px 32px 48px;
+  background: #FFFEFB;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+
+/* University Logos */
+
+.register-university-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.register-um-logo {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+}
+
+.register-fsktm-logo {
+  width: 130px;
+  height: 85px;
+  object-fit: contain;
+}
+
+.register-logo-divider {
+  width: 1px;
+  height: 52px;
+  background: var(--border);
+}
+
+/* Welcome Text */
+
+.register-welcome-label {
+  margin-bottom: 10px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-align: center;
+}
+
+.register-card h1 {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  text-align: center;
+}
+
+.register-description {
+  margin-bottom: 32px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.register-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========================================
+   Account Type Selection
+   ======================================== */
+
+.register-role-fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 24px;
+  border: none;
+}
+
+.register-role-fieldset legend {
+  padding: 0;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.register-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.register-card .register-role-option {
+  position: relative;
+  min-width: 0;
+  min-height: 135px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 10px;
+  margin: 0;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--transition),
+    border-color var(--transition);
+}
+
+.register-role-option:hover {
+  border-color: var(--primary);
+}
+
+.register-card .register-role-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.register-role-option:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.register-role-option:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.register-role-option input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+.register-role-option strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.register-role-option span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ========================================
+   Form Inputs
+   ======================================== */
+
+.register-card label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.register-card input:not([type="radio"]) {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  margin-bottom: 22px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #F7F9F5;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
+}
+
+.register-card input::placeholder {
+  color: #89938B;
+}
+
+.register-card input:not([type="radio"]):focus {
+  outline: none;
+  border-color: var(--primary);
+  background: white;
+  box-shadow: 0 0 0 4px rgba(36, 93, 67, 0.09);
+}
+
+/* ========================================
+   Password Visibility
+   ======================================== */
+
+.register-password-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.register-card .register-password-wrapper input {
+  padding-right: 50px;
+  margin-bottom: 0;
+}
+
+.register-password-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #82917A;
+  cursor: pointer;
+}
+
+.register-password-toggle:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* ========================================
+   Feedback Messages
+   ======================================== */
+
+.register-error,
+.register-success {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.register-error {
+  border: 1px solid #F1C9C4;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.register-success {
+  border: 1px solid #C2E2CC;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* ========================================
+   Submit Button
+   ======================================== */
+
+.register-submit-button {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 13px;
+  background: var(--primary);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(36, 93, 67, 0.18);
+  transition: background var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.register-submit-button:hover:not(:disabled) {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(36, 93, 67, 0.22);
+}
+
+.register-submit-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.register-submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Back to Login
+   ======================================== */
+
+.register-back {
+  margin-top: 26px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.register-back button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-back button:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   Academic Footer
+   ======================================== */
+
+.register-academic-footer {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.register-project-label {
+  margin-top: 7px;
+  color: #82917A;
+  font-size: 10px;
+}
+
+/* ========================================
+   Mobile Responsive Layout
+   ======================================== */
+
+@media (max-width: 600px) {
+  .register-banner-section {
+    height: auto;
+  }
+
+  .register-banner-image {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .register-form-panel {
+    padding: 28px 24px 40px;
+  }
+
+  .register-university-logos {
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .register-um-logo {
+    width: 65px;
+    height: 70px;
+  }
+
+  .register-fsktm-logo {
+    width: 105px;
+    height: 70px;
+  }
+
+  .register-card h1 {
+    font-size: 30px;
+  }
+
+  .register-description {
+    margin-bottom: 24px;
+  }
+
+  .register-role-options {
+    gap: 10px;
+  }
+
+  .register-role-option {
+    min-height: 125px;
+  }
+}

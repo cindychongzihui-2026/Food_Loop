@@ -1,0 +1,155 @@
+/* Cafeteria Statistics */
+
+.cd-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Quick Actions */
+
+.cd-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.cd-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 84px;
+    padding: 16px;
+    border: 1px solid #E6EBE4;
+    border-radius: 12px;
+    background: #F5F8F2;
+    color: #245D43;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 180ms ease,
+        border-color 180ms ease;
+}
+
+.cd-action:hover {
+    background: #E5F1D9;
+    border-color: #B9D6AC;
+}
+
+.cd-action>div {
+    min-width: 0;
+}
+
+.cd-action strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.cd-action small {
+    display: block;
+    font-size: 11px;
+    color: #66756B;
+    line-height: 1.5;
+}
+
+/* Recent Reservations */
+
+.cd-order-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.cd-order-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid #EDF0EB;
+}
+
+.cd-order-row:first-child {
+    padding-top: 0;
+}
+
+.cd-order-row:last-child {
+    border-bottom: 0;
+}
+
+.cd-order-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.cd-order-details strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.cd-order-details small {
+    display: block;
+    color: #66756B;
+    font-size: 12px;
+}
+
+.cd-order-row .sd-status {
+    flex-shrink: 0;
+}
+
+/* Scrollable Waste Records */
+
+.cd-waste-table {
+    max-height: 340px;
+    overflow: auto;
+}
+
+.cd-waste-table th {
+    position: sticky;
+    top: 0;
+}
+
+.cd-waste-table td {
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 1350px) {
+
+    .cd-stats-grid,
+    .cd-actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+
+    .cd-stats-grid,
+    .cd-actions-grid {
+        gap: 12px;
+    }
+
+    .cd-action {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .cd-order-row {
+        gap: 10px;
+    }
+
+    .cd-order-row .sd-stat-icon {
+        display: none;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .cd-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

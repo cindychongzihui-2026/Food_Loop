@@ -1,0 +1,188 @@
+﻿/* Campus Sustainability */
+
+.ad-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ad-impact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #E6EBE4;
+  border-radius: 12px;
+  background: #F5F8F2;
+}
+
+.ad-impact-card>div {
+  min-width: 0;
+}
+
+.ad-impact-card p {
+  margin: 0 0 8px;
+  color: #66756B;
+  font-size: 12px;
+}
+
+.ad-impact-card strong {
+  display: block;
+  color: #245D43;
+  font-size: 23px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-report-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* User Management */
+
+.ad-user-count {
+  padding: 7px 12px;
+  background: #E5F1D9;
+  color: #245D43;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ad-table {
+  min-width: 760px;
+}
+
+.ad-table td {
+  padding: 16px 12px;
+  overflow-wrap: anywhere;
+}
+
+.ad-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ad-user-cell strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ad-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #E5F1D9;
+  color: #245D43;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ad-role {
+  color: #66756B;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* Account Actions */
+
+.ad-account-button {
+  min-width: 100px;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ad-account-button.deactivate {
+  background: #FCE7E5;
+  color: #B33D36;
+}
+
+.ad-account-button.deactivate:hover:not(:disabled) {
+  background: #F8D2CF;
+}
+
+.ad-account-button.activate {
+  background: #E5F1D9;
+  color: #245D43;
+}
+
+.ad-account-button.activate:hover:not(:disabled) {
+  background: #D5E8C9;
+}
+
+.ad-account-button:disabled,
+.ad-page .sd-primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ad-current {
+  color: #66756B;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Feedback */
+
+.ad-feedback {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.ad-feedback.success {
+  background: #E5F1D9;
+  color: #245D43;
+}
+
+.ad-feedback.error {
+  background: #FCE7E5;
+  color: #B33D36;
+}
+
+.ad-error-text {
+  margin-bottom: 16px;
+  color: #B33D36;
+  font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+
+  .ad-impact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+
+  .ad-impact-card {
+    padding: 16px;
+  }
+
+  .ad-impact-card strong {
+    font-size: 20px;
+  }
+
+  .ad-report-action button {
+    width: 100%;
+  }
+}

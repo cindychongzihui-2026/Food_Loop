@@ -1,0 +1,483 @@
+.wp-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #24352B;
+}
+
+.wp-heading {
+    margin-bottom: 26px;
+}
+
+.wp-heading h1 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+.wp-heading p {
+    font-size: 14px;
+    color: #66756B;
+    margin: 0;
+}
+
+.wp-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Sustainability tip */
+
+.wp-tip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    background: #E5F1D9;
+    border-radius: 20px;
+    margin-bottom: 24px;
+}
+
+.wp-tip-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #245D43;
+    color: white;
+    border-radius: 16px;
+}
+
+.wp-tip h3 {
+    color: #245D43;
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.wp-tip p {
+    color: #506957;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* White panels */
+
+.wp-panel {
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.wp-panel-heading {
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #DFE7DB;
+}
+
+.wp-panel-heading h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.wp-panel-heading p {
+    color: #66756B;
+    font-size: 13px;
+    margin: 8px 0 0;
+}
+
+/* Waste form */
+
+.wp-form fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.wp-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.wp-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wp-form label>span {
+    color: #C0392B;
+}
+
+.wp-form input,
+.wp-form select,
+.wp-form textarea,
+.wp-toolbar input,
+.wp-toolbar select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #DFE7DB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #24352B;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.wp-form input,
+.wp-form select,
+.wp-form textarea {
+    display: block;
+    margin-top: 10px;
+    font-weight: 400;
+}
+
+.wp-form input:focus,
+.wp-form select:focus,
+.wp-form textarea:focus,
+.wp-toolbar input:focus,
+.wp-toolbar select:focus {
+    border-color: #438B68;
+    box-shadow: 0 0 0 3px #E5F1D9;
+}
+
+.wp-form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.wp-form small {
+    display: block;
+    color: #66756B;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+.wp-full-width {
+    grid-column: 1 / -1;
+}
+
+.wp-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #DFE7DB;
+    padding-top: 24px;
+    margin-top: 28px;
+}
+
+/* Buttons */
+
+.wp-primary,
+.wp-secondary {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.wp-primary {
+    background: #245D43;
+    color: white;
+    border: 1px solid #245D43;
+}
+
+.wp-primary:hover {
+    background: #183E30;
+}
+
+.wp-secondary {
+    background: white;
+    color: #245D43;
+    border: 1px solid #DFE7DB;
+}
+
+.wp-secondary:hover {
+    background: #F3F5F2;
+}
+
+.wp-primary:disabled,
+.wp-secondary:disabled,
+.wp-refresh:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.wp-refresh {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid #DFE7DB;
+    border-radius: 12px;
+    background: white;
+    color: #245D43;
+    cursor: pointer;
+}
+
+/* Feedback */
+
+.wp-success,
+.wp-error {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.wp-success {
+    background: #E5F1D9;
+    color: #247A4D;
+}
+
+.wp-error {
+    background: #FDECEC;
+    color: #C0392B;
+}
+
+/* Statistics */
+
+.wp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.wp-stat {
+    padding: 22px;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 18px;
+    min-width: 0;
+}
+
+.wp-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #245D43;
+    background: #E5F1D9;
+    margin-bottom: 14px;
+}
+
+.wp-stat span {
+    display: block;
+    font-size: 13px;
+    color: #66756B;
+    margin-bottom: 7px;
+}
+
+.wp-stat strong {
+    display: block;
+    color: #245D43;
+    font-size: clamp(22px, 3vw, 30px);
+    overflow-wrap: anywhere;
+}
+
+/* Search and filters */
+
+.wp-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.wp-toolbar input {
+    flex: 1;
+    min-width: 0;
+}
+
+.wp-toolbar select {
+    width: 190px;
+}
+
+.wp-result-count {
+    font-size: 13px;
+    color: #66756B;
+}
+
+/* Waste history table */
+
+.wp-table-scroll {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.wp-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 650px;
+}
+
+.wp-table th {
+    background: #F3F5F2;
+    padding: 15px;
+    color: #66756B;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wp-table td {
+    padding: 18px 15px;
+    border-bottom: 1px solid #DFE7DB;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.wp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.wp-table tbody tr:hover {
+    background: #FAFCF9;
+}
+
+.wp-category {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #E5F1D9;
+    color: #245D43;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wp-weight {
+    color: #245D43;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wp-reason {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+/* Empty states */
+
+.wp-empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: #66756B;
+    font-size: 14px;
+}
+
+.wp-empty img {
+    width: 130px;
+    margin-bottom: 12px;
+}
+
+.wp-empty h3 {
+    color: #24352B;
+    font-size: 17px;
+    margin: 10px 0;
+}
+
+.wp-empty p {
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.wp-footnote {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #66756B;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .wp-heading h1 {
+        font-size: 25px;
+    }
+
+    .wp-heading p {
+        font-size: 13px;
+    }
+
+    .wp-tip {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .wp-tip-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .wp-tip h3 {
+        font-size: 14px;
+    }
+
+    .wp-panel {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .wp-form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .wp-form-actions button {
+        flex: 1;
+        padding: 12px 10px;
+    }
+
+    .wp-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .wp-stat {
+        padding: 16px;
+    }
+
+    .wp-stat:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .wp-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .wp-toolbar input {
+        flex-basis: 100%;
+    }
+
+    .wp-toolbar select {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .wp-table td {
+        padding: 14px 12px;
+    }
+}

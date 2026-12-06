@@ -1,0 +1,49 @@
+.waste-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 28rem;
+}
+
+.waste-form label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.waste-form input,
+.waste-form select,
+.waste-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.55rem;
+    font: inherit;
+}
+
+.waste-form button {
+    justify-self: start;
+}
+
+/* Sustainability Banner */
+
+.ip-page .ip-hero {
+    display: block;
+    padding: 0;
+    gap: 0;
+    background: none;
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.ip-banner-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 600px) {
+    .ip-page .ip-hero {
+        padding: 0;
+        border-radius: 14px;
+        margin-bottom: 18px;
+    }
+}

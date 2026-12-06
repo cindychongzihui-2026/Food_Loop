@@ -1,0 +1,253 @@
+.fl-navbar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: 244px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 30;
+}
+
+.fl-navbar-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 16px 20px;
+    gap: 28px;
+}
+
+.fl-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.fl-nav-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--primary-light);
+}
+
+.fl-nav-brand-text,
+.fl-nav-user-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.fl-nav-brand-text strong {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.fl-nav-brand-text small {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.fl-desktop-navigation {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.fl-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 180ms ease;
+}
+
+.fl-nav-link svg {
+    flex-shrink: 0;
+}
+
+.fl-nav-link:hover {
+    background: #F3F5F2;
+    color: var(--primary);
+}
+
+.fl-nav-link.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.fl-nav-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.fl-nav-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fl-nav-avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.fl-nav-user-details strong {
+    font-size: 13px;
+    color: var(--text-primary);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.fl-nav-user-details small {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.fl-nav-logout {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.fl-nav-logout:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+
+/* Mobile header */
+
+@media (max-width: 767px) {
+    .fl-navbar {
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .fl-navbar-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .fl-desktop-navigation {
+        display: none;
+    }
+
+    .fl-nav-brand {
+        padding: 0;
+        gap: 8px;
+    }
+
+
+    .fl-nav-account {
+        padding: 0;
+        border: 0;
+    }
+
+    .fl-nav-user-details {
+        display: none;
+    }
+
+    /* Custom FoodLoop Logo */
+
+    .fl-nav-brand {
+        width: 100%;
+        justify-content: center;
+        padding: 8px 0;
+    }
+
+    .fl-brand-logo {
+        width: 205px;
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    @media (max-width: 767px) {
+        .fl-nav-brand {
+            width: auto;
+            padding: 0;
+        }
+
+        .fl-brand-logo {
+            width: 155px;
+        }
+    }
+}
+
+/* Navigation update indicators */
+
+.fl-badge-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.fl-nav-red-dot {
+    position: absolute;
+    top: -3px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
+    background: #DC3545;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-sizing: border-box;
+    z-index: 2;
+    pointer-events: none;
+}

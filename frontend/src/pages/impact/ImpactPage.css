@@ -1,0 +1,427 @@
+.ip-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #24352B;
+}
+
+.ip-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.ip-heading h1 {
+    margin: 0 0 7px;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.ip-heading p {
+    margin: 0;
+    color: #66756B;
+    font-size: 14px;
+}
+
+.ip-refresh {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 12px;
+    color: #245D43;
+    cursor: pointer;
+}
+
+.ip-refresh:hover {
+    background: #E5F1D9;
+}
+
+.ip-refresh:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Hero */
+
+.ip-hero {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.ip-banner-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ip-hero-content {
+    max-width: 620px;
+    position: relative;
+    z-index: 1;
+}
+
+.ip-eyebrow {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: #CDEB9B;
+    margin-bottom: 14px;
+}
+
+.ip-hero h2 {
+    font-size: clamp(25px, 3vw, 38px);
+    line-height: 1.2;
+    margin: 0 0 12px;
+    color: white;
+}
+
+.ip-hero p {
+    color: #DCEBDF;
+    line-height: 1.7;
+    margin: 0;
+    font-size: 14px;
+}
+
+.ip-hero-art {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #CDEB9B;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+/* Statistics */
+
+.ip-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.ip-stats.three-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ip-stat-card {
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 20px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.ip-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+}
+
+.ip-stat-icon.green {
+    background: #E5F1D9;
+    color: #245D43;
+}
+
+.ip-stat-icon.orange {
+    background: #FFF2D9;
+    color: #A86512;
+}
+
+.ip-stat-icon.blue {
+    background: #E7F0F5;
+    color: #426B85;
+}
+
+.ip-stat-label {
+    display: block;
+    font-size: 14px;
+    color: #66756B;
+    margin-bottom: 7px;
+}
+
+.ip-stat-value {
+    display: block;
+    color: #245D43;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ip-stat-card p {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #66756B;
+}
+
+/* Contribution */
+
+.ip-contribution {
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 20px;
+    padding: 26px;
+    margin-bottom: 24px;
+}
+
+.ip-contribution h2 {
+    font-size: 20px;
+    margin: 0 0 24px;
+}
+
+.ip-contribution-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.ip-contribution-grid h3 {
+    font-size: 15px;
+    margin: 0 0 9px;
+}
+
+.ip-contribution-grid p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #66756B;
+    margin: 0;
+}
+
+/* SDG */
+
+.ip-sdg {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 26px;
+    background: #E5F1D9;
+    border-radius: 20px;
+    margin-bottom: 18px;
+}
+
+.ip-sdg-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    background: #245D43;
+    color: white;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+}
+
+.ip-sdg span {
+    color: #506957;
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.ip-sdg h3 {
+    color: #245D43;
+    font-size: 17px;
+    margin: 7px 0;
+}
+
+.ip-sdg p {
+    color: #506957;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.ip-footnote {
+    font-size: 12px;
+    color: #66756B;
+    line-height: 1.7;
+}
+
+/* Loading and error */
+
+.ip-message {
+    padding: 40px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 20px;
+    color: #66756B;
+    margin-bottom: 24px;
+}
+
+.ip-message h3 {
+    color: #24352B;
+    margin: 0 0 10px;
+}
+
+.ip-message button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    background: #245D43;
+    color: white;
+    cursor: pointer;
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+
+    .ip-stats.three-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ip-hero {
+        padding: 26px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .ip-heading h1 {
+        font-size: 25px;
+    }
+
+    .ip-heading p {
+        font-size: 13px;
+    }
+
+    .ip-hero {
+        padding: 23px;
+        gap: 12px;
+        border-radius: 18px;
+    }
+
+    .ip-hero-art {
+        width: 70px;
+        height: 70px;
+    }
+
+    .ip-hero-art svg {
+        width: 48px;
+        height: 48px;
+    }
+
+    .ip-hero h2 {
+        font-size: 24px;
+    }
+
+    .ip-hero p {
+        font-size: 12px;
+    }
+
+    .ip-eyebrow {
+        font-size: 9px;
+    }
+
+    .ip-stats,
+    .ip-stats.three-columns {
+        gap: 12px;
+    }
+
+    .ip-stat-card {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .ip-stat-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 12px;
+    }
+
+    .ip-stat-label {
+        font-size: 12px;
+    }
+
+    .ip-stat-value {
+        font-size: 23px;
+    }
+
+    .ip-contribution {
+        padding: 20px;
+    }
+
+    .ip-contribution-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .ip-sdg {
+        padding: 18px;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .ip-sdg-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .ip-sdg-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .ip-sdg h3 {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .ip-stats,
+    .ip-stats.three-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ip-sdg-logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .ip-sdg-logo {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+    }
+}
+
+.ip-page .ip-hero {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.ip-banner-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
