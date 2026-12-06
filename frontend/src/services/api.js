@@ -272,3 +272,48 @@ export function getCafeteriaFoodOverview(
     `/cafeteria/foods/overview?${params.toString()}`
   );
 }
+
+// Food Image APIs
+
+export function getFoodImageUrl(imageUrl) {
+  if (!imageUrl) return null;
+
+  return new URL(imageUrl, API_BASE_URL).href;
+}
+
+export async function uploadFoodImage(foodId, file) {
+
+  const token = getToken();
+
+  const response = await fetch(
+    `${API_BASE_URL}/food-images/${encodeURIComponent(foodId)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": file.type || "application/octet-stream",
+        ...(token
+          ? { Authorization: `Bearer ${token}` }
+          : {})
+      },
+      body: file
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+
+    handleInvalidSession(response, result, token);
+
+    const error = new Error(
+      result?.error?.message || "Failed to upload image."
+    );
+
+    error.code = result?.error?.code;
+    error.status = response.status;
+
+    throw error;
+  }
+
+  return result.data;
+}

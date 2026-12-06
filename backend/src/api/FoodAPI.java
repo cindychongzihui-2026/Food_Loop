@@ -14,6 +14,7 @@ import com.sun.net.httpserver.HttpHandler;
 import service.FoodService;
 import service.UserService;
 import service.ReservationService;
+import service.FoodImageService;
 
 import model.FoodItem;
 import model.User;
@@ -36,6 +37,7 @@ public class FoodAPI implements HttpHandler {
         private final FoodService foodService;
         private final UserService userService;
         private final ReservationService reservationService;
+        private final FoodImageService imageService;
         private final Gson gson = new GsonBuilder()
                         .serializeNulls()
                         .registerTypeAdapter(
@@ -47,11 +49,13 @@ public class FoodAPI implements HttpHandler {
         public FoodAPI(
                         FoodService foodService,
                         UserService userService,
-                        ReservationService reservationService) {
+                        ReservationService reservationService,
+                        FoodImageService imageService) {
 
                 this.foodService = foodService;
                 this.userService = userService;
                 this.reservationService = reservationService;
+                this.imageService = imageService;
         }
 
         @Override
@@ -777,6 +781,19 @@ public class FoodAPI implements HttpHandler {
                 }
 
                 json.addProperty("status", status);
+
+                if (imageService.hasImage(food.getFoodId())) {
+
+                        json.addProperty(
+                                        "imageUrl",
+                                        "/api/food-images/" + food.getFoodId());
+
+                } else {
+
+                        json.add(
+                                        "imageUrl",
+                                        com.google.gson.JsonNull.INSTANCE);
+                }
 
                 return json;
         }

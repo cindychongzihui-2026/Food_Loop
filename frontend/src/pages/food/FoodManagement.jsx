@@ -4,7 +4,9 @@ import {
     getCafeteriaFoodOverview,
     createFood,
     updateFood,
-    deactivateFood
+    deactivateFood,
+    uploadFoodImage,
+    getFoodImageUrl
 } from "../../services/api";
 
 import FoodLoopLogo from "../../assets/foodloop-logo.png";
@@ -91,8 +93,24 @@ function FoodManagement() {
 
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState("");
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState("");
 
     const foods = overview?.foods || [];
+
+    useEffect(() => {
+
+        if (!imageFile) return;
+
+        const previewUrl = URL.createObjectURL(imageFile);
+
+        setImagePreview(previewUrl);
+
+        return () => {
+            URL.revokeObjectURL(previewUrl);
+        };
+
+    }, [imageFile]);
 
     useEffect(() => {
 
@@ -149,16 +167,62 @@ function FoodManagement() {
         }));
     }
 
+    function handleImageChange(event) {
+
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            setFormError(
+                "Only JPG, PNG and WEBP images are supported."
+            );
+
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            setFormError(
+                "Image size cannot exceed 5 MB."
+            );
+
+            event.target.value = "";
+            return;
+        }
+
+        setFormError("");
+        setImageFile(file);
+    }
+
     function openAdd() {
 
         setForm(emptyForm());
         setSelectedFood(null);
+
+        setImageFile(null);
+        setImagePreview("");
+
         setFormError("");
         setSuccess("");
         setModal("add");
     }
 
     function openEdit(food) {
+
+        setImageFile(null);
+
+        setImagePreview(
+            getFoodImageUrl(food.imageUrl) || ""
+        );
 
         setSelectedFood(food);
 
@@ -229,31 +293,66 @@ function FoodManagement() {
 
         try {
 
+            let savedFood;
+
             if (modal === "add") {
 
                 payload.initialQuantity =
                     Number(form.initialQuantity);
 
-                payload.preparedAt = form.preparedAt;
+                payload.preparedAt =
+                    form.preparedAt;
 
                 payload.collectionDeadline =
                     form.collectionDeadline;
 
-                await createFood(payload);
-
-                setSuccess("Food listing created successfully.");
+                savedFood = await createFood(payload);
 
             } else {
 
-                await updateFood(
+                savedFood = await updateFood(
                     selectedFood.foodId,
                     payload
                 );
-
-                setSuccess("Food listing updated successfully.");
             }
 
+            // Upload image after food listing is saved
+            if (imageFile) {
+
+                try {
+
+                    await uploadFoodImage(
+                        savedFood.foodId,
+                        imageFile
+                    );
+
+                } catch (imageError) {
+
+                    setSuccess(
+                        "Food listing saved, but image upload failed. " +
+                        "Please edit the listing to upload again. " +
+                        imageError.message
+                    );
+
+                    setImageFile(null);
+                    setImagePreview("");
+                    setModal(null);
+                    setRefresh(value => value + 1);
+
+                    return;
+                }
+            }
+
+            setSuccess(
+                modal === "add"
+                    ? "Food listing published successfully."
+                    : "Food listing updated successfully."
+            );
+
+            setImageFile(null);
+            setImagePreview("");
             setModal(null);
+
             setRefresh(value => value + 1);
 
         } catch (err) {
@@ -263,6 +362,7 @@ function FoodManagement() {
             );
 
         } finally {
+
             setSaving(false);
         }
     }
@@ -493,18 +593,32 @@ function FoodManagement() {
                                             <div className="fm-food-name">
 
                                                 <div className="fm-thumbnail">
-                                                    <svg
-                                                        width="21"
-                                                        height="21"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.6"
-                                                        aria-hidden="true"
-                                                    >
-                                                        <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18" />
-                                                        <path d="M18 3c-3 3-4 6-4 10h4v8M18 3v10" />
-                                                    </svg>
+
+                                                    {food.imageUrl ? (
+
+                                                        <img
+                                                            src={getFoodImageUrl(food.imageUrl)}
+                                                            alt={food.foodName}
+                                                            loading="lazy"
+                                                        />
+
+                                                    ) : (
+
+                                                        <svg
+                                                            width="21"
+                                                            height="21"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="1.6"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18" />
+                                                            <path d="M18 3c-3 3-4 6-4 10h4v8M18 3v10" />
+                                                        </svg>
+
+                                                    )}
+
                                                 </div>
 
                                                 <div>
@@ -638,6 +752,78 @@ function FoodManagement() {
                         <form onSubmit={handleSubmit}>
 
                             <div className="fm-form-grid">
+
+                                <div className="fm-image-field">
+
+                                    <label className="fm-image-label">
+                                        Food Image
+                                    </label>
+
+                                    <label className="fm-image-upload">
+
+                                        {imagePreview ? (
+
+                                            <img
+                                                src={imagePreview}
+                                                alt="Food image preview"
+                                            />
+
+                                        ) : (
+
+                                            <div className="fm-image-placeholder">
+
+                                                <svg
+                                                    width="36"
+                                                    height="36"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    aria-hidden="true"
+                                                >
+                                                    <rect
+                                                        x="3"
+                                                        y="3"
+                                                        width="18"
+                                                        height="18"
+                                                        rx="3"
+                                                    />
+
+                                                    <circle
+                                                        cx="8.5"
+                                                        cy="8.5"
+                                                        r="1.5"
+                                                    />
+
+                                                    <path d="m3 17 5-5 4 4 4-5 5 6" />
+                                                </svg>
+
+                                                <strong>Click to upload food image</strong>
+
+                                                <small>
+                                                    JPG, PNG or WEBP · Maximum 5 MB
+                                                </small>
+
+                                            </div>
+                                        )}
+
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            onChange={handleImageChange}
+                                            disabled={saving}
+                                            aria-label="Upload food image"
+                                        />
+
+                                    </label>
+
+                                    {imagePreview && (
+                                        <small className="fm-image-hint">
+                                            Click the image to choose another photo.
+                                        </small>
+                                    )}
+
+                                </div>
 
                                 <label className="fm-field full">
                                     Food Name

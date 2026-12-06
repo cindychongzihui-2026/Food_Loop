@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
     getFoods,
-    createReservation
+    getFoodById,
+    createReservation,
+    getFoodImageUrl
 } from "../../services/api";
 
 import FoodLoopLogo from "../../assets/foodloop-logo.png";
@@ -248,11 +250,27 @@ function ExploreFood({ onNavigate }) {
         setSort("deadlineAsc");
     }
 
-    function openReservation(food) {
-        setSelectedFood(food);
-        setQuantity(1);
+    async function openReservation(food) {
+
         setReservationError("");
         setSuccess("");
+        setError("");
+
+        try {
+
+            const latestFood = await getFoodById(
+                food.foodId
+            );
+
+            setSelectedFood(latestFood);
+            setQuantity(1);
+
+        } catch (err) {
+
+            setError(
+                err.message || "Food is no longer available."
+            );
+        }
     }
 
     function closeReservation() {
@@ -539,7 +557,19 @@ function ExploreFood({ onNavigate }) {
 
                             <div className="ef-food-image">
 
-                                <Icon name="food" size={54} />
+                                {food.imageUrl ? (
+
+                                    <img
+                                        src={getFoodImageUrl(food.imageUrl)}
+                                        alt={food.foodName}
+                                        loading="lazy"
+                                    />
+
+                                ) : (
+
+                                    <Icon name="food" size={54} />
+
+                                )}
 
                                 {food.discountPercentage > 0 && (
                                     <span className="ef-discount">
@@ -648,7 +678,20 @@ function ExploreFood({ onNavigate }) {
                         </header>
 
                         <div className="ef-modal-image">
-                            <Icon name="food" size={64} />
+
+                            {selectedFood.imageUrl ? (
+
+                                <img
+                                    src={getFoodImageUrl(selectedFood.imageUrl)}
+                                    alt={selectedFood.foodName}
+                                />
+
+                            ) : (
+
+                                <Icon name="food" size={64} />
+
+                            )}
+
                         </div>
 
                         <div className="ef-price">

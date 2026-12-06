@@ -679,3 +679,65 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.ef-food-image>img,
+.ef-modal-image>img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.ef-modal-image {
+    overflow: hidden;
+    height: 200px;
+}
+
+.ef-food-image .ef-discount,
+.ef-food-image .ef-category {
+    z-index: 1;
+}
+
+.ef-modal-image {
+    height: 240px;
+    background: #F3F5F2;
+    overflow: hidden;
+}
+
+.ef-modal-image>img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.ef-modal-image {
+    height: auto;
+    min-height: 100px;
+    max-height: 260px;
+    background: #F3F5F2;
+    overflow: hidden;
+}
+
+.ef-modal-image>img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 260px;
+    object-fit: contain;
+}
+
+.ef-modal {
+    scrollbar-width: thin;
+    scrollbar-color: #B8C9BC transparent;
+}
+
+.ef-modal::-webkit-scrollbar {
+    width: 5px;
+}
+
+.ef-modal::-webkit-scrollbar-thumb {
+    background: #B8C9BC;
+    border-radius: 10px;
+}

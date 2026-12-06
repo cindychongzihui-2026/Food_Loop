@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.io.OutputStream;
 
 import service.UserService;
+import service.FoodImageService;
+import api.FoodImageHandler;
 import api.AuthHandler;
 import api.UserHandler;
 import api.AdminHandler;
@@ -27,6 +29,8 @@ public class Main {
                 UserService userService = new UserService();
 
                 FoodService foodService = new FoodService();
+
+                FoodImageService foodImageService = new FoodImageService();
 
                 NotificationService notificationService = new NotificationService();
                 notificationService.load();
@@ -78,11 +82,20 @@ public class Main {
                 FoodAPI foodAPI = new FoodAPI(
                                 foodService,
                                 userService,
-                                reservationService);
+                                reservationService,
+                                foodImageService);
 
                 server.createContext("/api/foods", foodAPI);
 
                 server.createContext("/api/cafeteria/foods", foodAPI);
+
+                // Food Image API
+                server.createContext(
+                                "/api/food-images",
+                                new FoodImageHandler(
+                                                foodImageService,
+                                                foodService,
+                                                userService));
 
                 // Hello test API
                 server.createContext("/api/hello", exchange -> {
