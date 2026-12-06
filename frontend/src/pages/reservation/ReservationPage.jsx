@@ -689,7 +689,7 @@ function ReservationPage({ role = "STUDENT" }) {
                 <div>
                   <span>Order ID</span>
                   <strong className="rp-order-id">
-                    {order.reservationId}
+                    {order.reservationId.replace(/^R-/, "").slice(0, 8).toUpperCase()}
                   </strong>
                 </div>
 
