@@ -1,0 +1,21 @@
+# Java compiled files
+*.class
+
+# Java output folders
+backend/out/
+out/
+
+# Local application data
+backend/data/
+data/
+
+# Temporary files
+*.tmp
+
+# Node.js dependencies and build output
+node_modules/
+frontend/dist/
+
+# Environment variables and secrets
+.env
+.env.*
