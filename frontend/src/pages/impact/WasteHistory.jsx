@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getWasteRecords } from "../../services/impactService.js";
+import { getWasteOverview } from "../../services/impactService.js";
 import { ImpactIcon } from "./StudentImpact.jsx";
 
 import FoodLoopLogo from "../../assets/foodloop-logo.png";
@@ -19,7 +19,7 @@ export default function WasteHistory({ token }) {
 
 function WasteHistoryList({ token }) {
 
-    const [records, setRecords] = useState([]);
+    const [overview, setOverview] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -31,84 +31,69 @@ function WasteHistoryList({ token }) {
 
         let cancelled = false;
 
-        async function loadRecords() {
+        setLoading(true);
+        setError("");
 
-            setLoading(true);
-            setError("");
+        async function loadRecords() {
 
             try {
 
-                const data = await getWasteRecords(token);
+                const data = await getWasteOverview(
+                    token,
+                    query,
+                    category
+                );
 
                 if (!cancelled) {
-                    setRecords(data);
+
+                    setOverview(data);
                 }
 
             } catch (err) {
 
                 if (!cancelled) {
+
                     setError(
-                        err.message || "Unable to load waste records."
+                        err.message ||
+                        "Unable to load waste records."
                     );
                 }
 
             } finally {
 
                 if (!cancelled) {
+
                     setLoading(false);
                 }
             }
         }
 
-        loadRecords();
+        const timer = setTimeout(loadRecords, 300);
 
         return () => {
+
             cancelled = true;
+
+            clearTimeout(timer);
         };
 
-    }, [token, refresh]);
+    }, [token, query, category, refresh]);
+    const categories = overview?.categories ?? [];
 
-    const categories = [
-        ...new Set(
-            records.map(record => record.foodCategory)
-        )
-    ].sort();
+    const filteredRecords = overview?.records ?? [];
 
-    const search = query.trim().toLowerCase();
+    const totalRecords = overview?.totalRecords ?? 0;
 
-    const filteredRecords = records
-        .filter(record => {
+    const filteredCount = overview?.filteredCount ?? 0;
 
-            const matchesCategory =
-                category === "ALL" ||
-                record.foodCategory === category;
+    const totalPortions = overview?.totalPortions ?? 0;
 
-            const matchesSearch =
-                record.foodCategory.toLowerCase().includes(search) ||
-                record.reason.toLowerCase().includes(search) ||
-                record.date.includes(search);
-
-            return matchesCategory && matchesSearch;
-
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-    const totalPortions = records.reduce(
-        (total, record) =>
-            total + record.leftoverQuantity,
-        0
-    );
-
-    const totalWaste = records.reduce(
-        (total, record) =>
-            total + record.wasteKg,
-        0
-    );
+    const totalWaste = overview?.totalWasteKg ?? 0;
 
     const statistics = [
         {
             label: "Total Records",
-            value: records.length,
+            value: totalRecords,
             icon: "leaf"
         },
         {
@@ -169,7 +154,7 @@ function WasteHistoryList({ token }) {
                         <span>{item.label}</span>
 
                         <strong>
-                            {loading || error ? "—" : item.value}
+                            {!overview || error ? "—" : item.value}
                         </strong>
 
                     </article>
@@ -235,7 +220,7 @@ function WasteHistoryList({ token }) {
                             ? "Loading..."
                             : error
                                 ? "Unavailable"
-                                : `${filteredRecords.length} records`}
+                                : `${filteredCount} records`}
 
                     </span>
 
@@ -266,7 +251,7 @@ function WasteHistoryList({ token }) {
 
                     </div>
 
-                ) : filteredRecords.length === 0 ? (
+                ) : filteredCount === 0 ? (
 
                     <div className="wp-empty">
 
@@ -275,7 +260,7 @@ function WasteHistoryList({ token }) {
                         <h3>No waste records found</h3>
 
                         <p>
-                            {records.length === 0
+                            {totalRecords === 0
                                 ? "Your recorded food waste will appear here."
                                 : "Try changing your search or filters."}
                         </p>

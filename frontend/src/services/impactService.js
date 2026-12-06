@@ -114,3 +114,52 @@ export async function getReportAnalytics(token, period = "ALL") {
 
     return data;
 }
+export async function getWasteOverview(
+    token,
+    query = "",
+    category = "ALL"
+) {
+
+    const params = new URLSearchParams({
+        query,
+        category
+    });
+
+    const response = await fetch(
+        `http://localhost:8080/api/waste/overview?${params}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+
+        handleInvalidSession(response, result, token);
+
+        throw new Error(
+            result?.error?.message ||
+            "Unable to load waste history."
+        );
+    }
+
+    const data = result?.data;
+
+    if (
+        !data ||
+        !Number.isFinite(data.totalRecords) ||
+        !Number.isFinite(data.totalPortions) ||
+        !Number.isFinite(data.totalWasteKg) ||
+        !Number.isFinite(data.filteredCount) ||
+        !Array.isArray(data.categories) ||
+        !Array.isArray(data.records)
+    ) {
+
+        throw new Error("Invalid waste overview data.");
+    }
+
+    return data;
+}

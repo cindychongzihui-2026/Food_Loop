@@ -12,6 +12,8 @@ import exception.InvalidWasteRecordException;
 import model.User;
 import model.WasteRecord;
 import service.UserService;
+import service.WasteHistoryService;
+import java.net.URLDecoder;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 public class WasteHandler implements HttpHandler {
     private final UserService users;
     private final ImpactAPI impact;
+    private final WasteHistoryService wasteHistoryService = new WasteHistoryService();
     private final Gson gson = new com.google.gson.GsonBuilder().setStrictness(com.google.gson.Strictness.STRICT)
             .serializeNulls().create();
 
@@ -36,8 +39,15 @@ public class WasteHandler implements HttpHandler {
             headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
             headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
 
-            if (!"/api/waste".equals(exchange.getRequestURI().getPath())) {
-                error(exchange, 404, "NOT_FOUND", "Endpoint not found.");
+            String path = exchange.getRequestURI().getPath();
+
+            boolean isOverview = "/api/waste/overview".equals(path);
+
+            if (!"/api/waste".equals(path) && !isOverview) {
+
+                error(exchange, 404,
+                        "NOT_FOUND", "Endpoint not found.");
+
                 return;
             }
 
@@ -55,6 +65,34 @@ public class WasteHandler implements HttpHandler {
 
                 User actor = users.authenticate(authorization.substring(7).trim());
                 JsonObject response = new JsonObject();
+
+                if (isOverview) {
+
+                    if (!"GET".equals(method)) {
+
+                        error(exchange, 405,
+                                "METHOD_NOT_ALLOWED", "Use GET.");
+
+                        return;
+                    }
+
+                    String rawQuery = exchange.getRequestURI().getRawQuery();
+
+                    String search = readParameter(rawQuery, "query", "");
+
+                    String category = readParameter(rawQuery, "category", "ALL");
+
+                    WasteHistoryService.Overview overview = wasteHistoryService.generate(
+                            impact.listWaste(actor),
+                            search,
+                            category);
+
+                    response.add("data", overviewToJson(overview));
+
+                    send(exchange, 200, response);
+
+                    return;
+                }
 
                 switch (method) {
                     case "GET" -> {
@@ -102,6 +140,11 @@ public class WasteHandler implements HttpHandler {
                 error(exchange, 400, "INVALID_JSON", "Enter valid waste record details.");
             } catch (exception.StorageFullException e) {
                 error(exchange, 409, "STORAGE_FULL", "Waste record storage is full.");
+            } catch (IllegalArgumentException e) {
+
+                error(exchange, 400,
+                        "INVALID_INPUT",
+                        "Invalid request parameters.");
             } catch (IOException e) {
                 error(exchange, 500, "STORAGE_ERROR", "Could not save or read waste records.");
             }
@@ -208,5 +251,75 @@ public class WasteHandler implements HttpHandler {
 
     private record WasteInput(String date, String foodCategory, Integer leftoverQuantity,
             Double wasteKg, String reason) {
+    }
+
+    private String readParameter(
+            String rawQuery,
+            String name,
+            String defaultValue) {
+
+        if (rawQuery == null || rawQuery.isBlank()) {
+
+            return defaultValue;
+        }
+
+        String[] parameters = rawQuery.split("&");
+
+        for (String parameter : parameters) {
+
+            String[] parts = parameter.split("=", 2);
+
+            String key = URLDecoder.decode(
+                    parts[0], StandardCharsets.UTF_8);
+
+            if (key.equals(name)) {
+
+                return parts.length == 2
+                        ? URLDecoder.decode(
+                                parts[1],
+                                StandardCharsets.UTF_8)
+                        : "";
+            }
+        }
+
+        return defaultValue;
+    }
+
+    private JsonObject overviewToJson(
+            WasteHistoryService.Overview overview) {
+
+        JsonObject json = new JsonObject();
+
+        json.addProperty(
+                "totalRecords", overview.totalRecords());
+
+        json.addProperty(
+                "totalPortions", overview.totalPortions());
+
+        json.addProperty(
+                "totalWasteKg", overview.totalWasteKg());
+
+        json.addProperty(
+                "filteredCount", overview.filteredCount());
+
+        JsonArray categories = new JsonArray();
+
+        for (String category : overview.categories()) {
+
+            categories.add(category);
+        }
+
+        json.add("categories", categories);
+
+        JsonArray records = new JsonArray();
+
+        for (WasteRecord record : overview.records()) {
+
+            records.add(toJson(record));
+        }
+
+        json.add("records", records);
+
+        return json;
     }
 }
