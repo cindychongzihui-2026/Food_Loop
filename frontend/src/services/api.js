@@ -201,3 +201,74 @@ export async function getReservationOverview() {
 export async function getAdminOverview() {
   return request("/admin/users/overview");
 }
+// Food Management APIs
+
+export function getFoods(
+  query = "",
+  category = "",
+  sort = "deadlineAsc",
+  cafeteriaId = "",
+  minPriceCents = "",
+  maxPriceCents = ""
+) {
+  const params = new URLSearchParams({
+    query,
+    category,
+    sort,
+    cafeteriaId,
+    minPriceCents,
+    maxPriceCents
+  });
+
+  return request(`/foods?${params.toString()}`);
+}
+
+export function getFoodById(foodId) {
+  return request(
+    `/foods/${encodeURIComponent(foodId)}`
+  );
+}
+
+export function getCafeteriaFoods() {
+  return request("/cafeteria/foods");
+}
+
+export function createFood(foodData) {
+  return request("/foods", {
+    method: "POST",
+    body: JSON.stringify(foodData)
+  });
+}
+
+export function updateFood(foodId, foodData) {
+  return request(
+    `/foods/${encodeURIComponent(foodId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(foodData)
+    }
+  );
+}
+
+export function deactivateFood(foodId) {
+  return request(
+    `/foods/${encodeURIComponent(foodId)}`,
+    {
+      method: "DELETE"
+    }
+  );
+}
+
+export function getCafeteriaFoodOverview(
+  query = "",
+  status = ""
+) {
+  const params = new URLSearchParams({
+    query,
+    status
+  });
+
+  return request(
+    `/cafeteria/foods/overview?${params.toString()}`
+  );
+}

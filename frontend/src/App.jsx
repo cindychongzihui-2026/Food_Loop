@@ -18,6 +18,8 @@ import SustainabilityReport from "./pages/impact/SustainabilityReport.jsx";
 import StudentImpact from "./pages/impact/StudentImpact.jsx";
 import CafeteriaImpact from "./pages/impact/CafeteriaImpact.jsx";
 import AIAdvisor from "./pages/ai/AIAdvisor.jsx";
+import ExploreFood from "./pages/food/ExploreFood";
+import FoodManagement from "./pages/food/FoodManagement";
 
 import {
   logout,
@@ -122,6 +124,10 @@ function App() {
       "impact-dashboard",
     ];
 
+    if (role === "STUDENT" && page === "explore-food") {
+      return true;
+    }
+
     if (commonPages.includes(page)) {
       return true;
     }
@@ -137,6 +143,7 @@ function App() {
 
     if (role === "CAFETERIA") {
       const cafeteriaPages = [
+        "food-management",
         "waste-add",
         "waste-history",
         "sustainability-report",
@@ -245,6 +252,16 @@ function App() {
             />
           );
         }
+        break;
+
+      case "explore-food":
+        pageContent = (
+          <ExploreFood onNavigate={handleNavigate} />
+        );
+        break;
+
+      case "food-management":
+        pageContent = <FoodManagement />;
         break;
 
       case "reservations":

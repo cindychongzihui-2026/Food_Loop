@@ -2,6 +2,7 @@ export function getNavigationItems(role) {
     if (role === "STUDENT") {
         return [
             { page: "dashboard", label: "Overview", icon: "home" },
+            { page: "explore-food", label: "Explore Food", icon: "explore" },
             { page: "reservations", label: "My Orders", icon: "orders" },
             { page: "notifications", label: "Notifications", icon: "bell" },
             { page: "impact-dashboard", label: "My Impact", icon: "impact" },
@@ -12,6 +13,7 @@ export function getNavigationItems(role) {
     if (role === "CAFETERIA") {
         return [
             { page: "dashboard", label: "Overview", icon: "home" },
+            { page: "food-management", label: "Food Management", icon: "explore" },
             { page: "reservations", label: "Reservations", icon: "orders" },
             { page: "notifications", label: "Notifications", icon: "bell" },
             { page: "impact-dashboard", label: "Impact", icon: "impact" },

@@ -8,8 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonSerializer;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -89,6 +87,11 @@ public class FoodAPI implements HttpHandler {
 
                                 handleGetCafeteriaFoods(exchange);
 
+                        } else if (path.equals("/api/cafeteria/foods/overview")
+                                        && method.equalsIgnoreCase("GET")) {
+
+                                handleCafeteriaOverview(exchange);
+
                         } else if (path.startsWith("/api/foods/")
                                         && method.equalsIgnoreCase("GET")) {
 
@@ -137,9 +140,6 @@ public class FoodAPI implements HttpHandler {
                         sendError(exchange, 400,
                                         "INVALID_FOOD", e.getMessage());
 
-                        sendError(exchange, 404,
-                                        "FOOD_NOT_FOUND", e.getMessage());
-
                 } catch (IllegalArgumentException e) {
 
                         sendError(exchange, 400,
@@ -163,7 +163,11 @@ public class FoodAPI implements HttpHandler {
 
                 String search = null;
                 String category = null;
+                String cafeteriaId = null;
                 String sort = "deadlineAsc";
+
+                long minPrice = 0;
+                long maxPrice = Long.MAX_VALUE;
 
                 if (queryString != null) {
 
@@ -181,22 +185,91 @@ public class FoodAPI implements HttpHandler {
                                                                 parts[1], StandardCharsets.UTF_8)
                                                 : "";
 
-                                if (key.equals("query")) {
-                                        search = value;
+                                switch (key) {
 
-                                } else if (key.equals("category")) {
-                                        category = value;
+                                        case "query":
+                                                search = value;
+                                                break;
 
-                                } else if (key.equals("sort")) {
-                                        sort = value;
+                                        case "category":
+                                                category = value;
+                                                break;
+
+                                        case "cafeteriaId":
+                                                cafeteriaId = value;
+                                                break;
+
+                                        case "sort":
+                                                sort = value;
+                                                break;
+
+                                        case "minPriceCents":
+                                                if (!value.isBlank()) {
+                                                        minPrice = Long.parseLong(value);
+                                                }
+                                                break;
+
+                                        case "maxPriceCents":
+                                                if (!value.isBlank()) {
+                                                        maxPrice = Long.parseLong(value);
+                                                }
+                                                break;
+
+                                        default:
+                                                break;
                                 }
                         }
                 }
 
+                if (minPrice < 0 || maxPrice < minPrice) {
+
+                        throw new IllegalArgumentException(
+                                        "Invalid price range.");
+                }
+
                 FoodItem[] foods = foodService.browse(search, category, sort);
 
+                FoodItem[] filtered = new FoodItem[foods.length];
+
+                int count = 0;
+
+                for (int i = 0; i < foods.length; i++) {
+
+                        FoodItem food = foods[i];
+
+                        User owner = userService.findById(
+                                        food.getCafeteriaId());
+
+                        if (!(owner instanceof Cafeteria)
+                                        || !owner.isActive()) {
+                                continue;
+                        }
+
+                        if (cafeteriaId != null
+                                        && !cafeteriaId.isBlank()
+                                        && !food.getCafeteriaId().equals(cafeteriaId)) {
+
+                                continue;
+                        }
+
+                        long price = food.getDiscountedPriceCents();
+
+                        if (price < minPrice || price > maxPrice) {
+                                continue;
+                        }
+
+                        filtered[count] = food;
+                        count++;
+                }
+
+                FoodItem[] result = new FoodItem[count];
+
+                for (int i = 0; i < count; i++) {
+                        result[i] = filtered[i];
+                }
+
                 sendSuccess(exchange, 200,
-                                new DataResponse(foods));
+                                new DataResponse(toFoodJsonArray(result)));
         }
 
         // GET /api/foods/{foodId}
@@ -221,7 +294,7 @@ public class FoodAPI implements HttpHandler {
                 }
 
                 sendSuccess(exchange, 200,
-                                new DataResponse(food));
+                                new DataResponse(toFoodJson(food)));
         }
 
         // GET /api/cafeteria/foods
@@ -243,7 +316,7 @@ public class FoodAPI implements HttpHandler {
                 FoodItem[] foods = foodService.listOwned(actor);
 
                 sendSuccess(exchange, 200,
-                                new DataResponse(foods));
+                                new DataResponse(toFoodJsonArray(foods)));
         }
 
         // POST /api/foods
@@ -320,7 +393,7 @@ public class FoodAPI implements HttpHandler {
                 FoodItem createdFood = foodService.addFood(actor, food);
 
                 sendSuccess(exchange, 201,
-                                new DataResponse(createdFood));
+                                new DataResponse(toFoodJson(createdFood)));
         }
 
         // PATCH /api/foods/{foodId}
@@ -385,7 +458,7 @@ public class FoodAPI implements HttpHandler {
                                 updatedFood);
 
                 sendSuccess(exchange, 200,
-                                new DataResponse(result));
+                                new DataResponse(toFoodJson(result)));
         }
 
         // DELETE /api/foods/{foodId}
@@ -653,5 +726,191 @@ public class FoodAPI implements HttpHandler {
                         this.code = code;
                         this.message = message;
                 }
+        }
+
+        private JsonObject toFoodJson(FoodItem food) {
+
+                JsonObject json = gson.toJsonTree(food)
+                                .getAsJsonObject();
+
+                User owner = userService.findById(
+                                food.getCafeteriaId());
+
+                if (owner instanceof Cafeteria cafeteria) {
+                        json.addProperty(
+                                        "cafeteriaName",
+                                        cafeteria.getCafeteriaName());
+
+                        json.addProperty(
+                                        "location",
+                                        cafeteria.getLocation());
+                } else {
+                        json.addProperty("cafeteriaName", "Campus Cafeteria");
+                        json.addProperty("location", "");
+                }
+
+                long original = food.getOriginalPriceCents();
+                long discounted = food.getDiscountedPriceCents();
+
+                int discountPercentage = 0;
+
+                if (original > 0) {
+                        discountPercentage = (int) Math.round(
+                                        (original - discounted)
+                                                        * 100.0 / original);
+                }
+
+                json.addProperty(
+                                "discountPercentage",
+                                discountPercentage);
+
+                String status;
+
+                if (!food.isActive()) {
+                        status = "INACTIVE";
+                } else if (food.isExpired()) {
+                        status = "EXPIRED";
+                } else if (food.getAvailableQuantity() == 0) {
+                        status = "SOLD_OUT";
+                } else {
+                        status = "ACTIVE";
+                }
+
+                json.addProperty("status", status);
+
+                return json;
+        }
+
+        private JsonObject[] toFoodJsonArray(FoodItem[] foods) {
+
+                JsonObject[] result = new JsonObject[foods.length];
+
+                for (int i = 0; i < foods.length; i++) {
+                        result[i] = toFoodJson(foods[i]);
+                }
+
+                return result;
+        }
+
+        private void handleCafeteriaOverview(HttpExchange exchange)
+                        throws IOException, InvalidSessionException {
+
+                User actor = getAuthenticatedUser(exchange);
+
+                if (!(actor instanceof Cafeteria)) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Only cafeteria accounts can view this page.");
+
+                        return;
+                }
+
+                FoodItem[] foods = foodService.listOwned(actor);
+
+                String search = "";
+                String statusFilter = "";
+
+                String rawQuery = exchange.getRequestURI().getRawQuery();
+
+                if (rawQuery != null) {
+
+                        String[] parameters = rawQuery.split("&");
+
+                        for (String parameter : parameters) {
+
+                                String[] parts = parameter.split("=", 2);
+
+                                String key = URLDecoder.decode(
+                                                parts[0], StandardCharsets.UTF_8);
+
+                                String value = parts.length > 1
+                                                ? URLDecoder.decode(
+                                                                parts[1], StandardCharsets.UTF_8)
+                                                : "";
+
+                                if (key.equals("query")) {
+                                        search = value.trim().toLowerCase(
+                                                        java.util.Locale.ROOT);
+
+                                } else if (key.equals("status")) {
+                                        statusFilter = value;
+                                }
+                        }
+                }
+
+                int activeListings = 0;
+                int soldOutListings = 0;
+                int expiredListings = 0;
+                int inactiveListings = 0;
+
+                long availablePortions = 0;
+
+                JsonObject[] filtered = new JsonObject[foods.length];
+                int count = 0;
+
+                for (int i = 0; i < foods.length; i++) {
+
+                        FoodItem food = foods[i];
+
+                        JsonObject json = toFoodJson(food);
+
+                        String status = json.get("status").getAsString();
+
+                        switch (status) {
+
+                                case "ACTIVE":
+                                        activeListings++;
+                                        availablePortions += food.getAvailableQuantity();
+                                        break;
+
+                                case "SOLD_OUT":
+                                        soldOutListings++;
+                                        break;
+
+                                case "EXPIRED":
+                                        expiredListings++;
+                                        break;
+
+                                case "INACTIVE":
+                                        inactiveListings++;
+                                        break;
+                        }
+
+                        boolean matchesSearch = search.isEmpty()
+                                        || food.getFoodName().toLowerCase(
+                                                        java.util.Locale.ROOT).contains(search)
+                                        || food.getDescription().toLowerCase(
+                                                        java.util.Locale.ROOT).contains(search);
+
+                        boolean matchesStatus = statusFilter.isEmpty()
+                                        || status.equalsIgnoreCase(statusFilter);
+
+                        if (matchesSearch && matchesStatus) {
+
+                                filtered[count] = json;
+                                count++;
+                        }
+                }
+
+                JsonObject[] result = new JsonObject[count];
+
+                for (int i = 0; i < count; i++) {
+                        result[i] = filtered[i];
+                }
+
+                JsonObject data = new JsonObject();
+
+                data.addProperty("totalListings", foods.length);
+                data.addProperty("activeListings", activeListings);
+                data.addProperty("soldOutListings", soldOutListings);
+                data.addProperty("expiredListings", expiredListings);
+                data.addProperty("inactiveListings", inactiveListings);
+                data.addProperty("availablePortions", availablePortions);
+
+                data.add("foods", gson.toJsonTree(result));
+
+                sendSuccess(exchange, 200,
+                                new DataResponse(data));
         }
 }

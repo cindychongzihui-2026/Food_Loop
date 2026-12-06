@@ -1,0 +1,681 @@
+.ef-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    color: #24352B;
+}
+
+.ef-page button,
+.ef-page input,
+.ef-page select {
+    font: inherit;
+}
+
+.ef-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.ef-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    letter-spacing: -0.8px;
+}
+
+.ef-heading p {
+    color: #66756B;
+    font-size: 14px;
+    margin: 0;
+}
+
+.ef-refresh {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: white;
+    color: #245D43;
+    border: 1px solid #DFE7DB;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.ef-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 12px;
+    padding: 0 18px;
+    color: #66756B;
+}
+
+.ef-search input {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #24352B;
+    font-size: 14px;
+}
+
+.ef-search:focus-within {
+    border-color: #438B68;
+    box-shadow: 0 0 0 3px #438B6815;
+}
+
+.ef-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #DFE7DB;
+}
+
+.ef-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.ef-filter-row select,
+.ef-toolbar select {
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 9px;
+    color: #24352B;
+    padding: 11px 14px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ef-filter-row select {
+    min-width: 145px;
+}
+
+.ef-clear {
+    border: none;
+    background: transparent;
+    color: #438B68;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 10px;
+}
+
+.ef-clear:hover {
+    text-decoration: underline;
+}
+
+.ef-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.ef-result-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ef-result-title h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.ef-result-title span {
+    font-size: 12px;
+    color: #66756B;
+}
+
+.ef-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ef-view-toggle {
+    display: flex;
+    padding: 3px;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 9px;
+}
+
+.ef-view-toggle button {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    color: #66756B;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ef-view-toggle button.active {
+    background: #E5F1D9;
+    color: #245D43;
+}
+
+.ef-products.grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.ef-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    background: white;
+    border: 1px solid #DFE7DB;
+    border-radius: 16px;
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+.ef-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px #245D4310;
+}
+
+.ef-food-image {
+    position: relative;
+    margin: 10px 10px 0;
+    height: 165px;
+    border-radius: 11px;
+    background: #EDF2E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CB59A;
+    overflow: hidden;
+}
+
+.ef-card:nth-child(3n + 2) .ef-food-image {
+    background: #F9F0E1;
+    color: #C9AA76;
+}
+
+.ef-card:nth-child(3n) .ef-food-image {
+    background: #E9EFED;
+    color: #87ABA0;
+}
+
+.ef-discount {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #245D43;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 5px;
+}
+
+.ef-category {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: #FFFFFFE8;
+    color: #506957;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 5px;
+}
+
+.ef-card-content {
+    padding: 17px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ef-card h3 {
+    font-size: 16px;
+    font-weight: 650;
+    margin: 0 0 9px;
+    overflow-wrap: anywhere;
+}
+
+.ef-location,
+.ef-deadline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #66756B;
+    line-height: 1.5;
+}
+
+.ef-location svg,
+.ef-deadline svg {
+    flex-shrink: 0;
+}
+
+.ef-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 9px;
+    margin: 16px 0;
+}
+
+.ef-price strong {
+    color: #245D43;
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.ef-price del,
+.ef-price span {
+    font-size: 12px;
+    color: #87918A;
+}
+
+.ef-stock {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #247A4D;
+    margin-top: auto;
+    margin-bottom: 9px;
+}
+
+.ef-stock-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #438B68;
+}
+
+.ef-deadline {
+    margin-bottom: 16px;
+}
+
+.ef-primary {
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    background: #245D43;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ef-primary:hover {
+    background: #183E30;
+}
+
+.ef-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* List view */
+.ef-products.list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ef-products.list .ef-card {
+    flex-direction: row;
+}
+
+.ef-products.list .ef-food-image {
+    width: 190px;
+    height: auto;
+    min-height: 190px;
+    flex-shrink: 0;
+    margin: 12px;
+}
+
+.ef-products.list .ef-card-content {
+    padding: 20px;
+}
+
+.ef-products.list .ef-primary {
+    max-width: 200px;
+}
+
+/* Empty state */
+.ef-empty {
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 40px 24px;
+    border: 1px solid #DFE7DB;
+    background: white;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.ef-empty-logo {
+    width: 150px;
+    max-width: 100%;
+    object-fit: contain;
+    opacity: 0.8;
+    margin-bottom: 8px;
+}
+
+.ef-empty h3 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.ef-empty p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #66756B;
+    max-width: 350px;
+    margin: 0;
+}
+
+.ef-empty .ef-primary {
+    width: auto;
+    margin-top: 6px;
+}
+
+.ef-success {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #E5F1D9;
+    color: #245D43;
+    font-size: 14px;
+}
+
+.ef-success button {
+    border: none;
+    color: #245D43;
+    background: transparent;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Reservation modal */
+.ef-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: #172B2080;
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.ef-modal {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 20px 60px #00000025;
+}
+
+.ef-modal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ef-modal-heading h2 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.ef-close {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #F3F5F2;
+    border: none;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.ef-modal-image {
+    height: 140px;
+    border-radius: 12px;
+    background: #E5F1D9;
+    color: #87AA8A;
+    display: grid;
+    place-items: center;
+}
+
+.ef-description {
+    font-size: 14px;
+    color: #66756B;
+    line-height: 1.6;
+}
+
+.ef-details {
+    background: #F3F5F2;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+}
+
+.ef-details p {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
+.ef-details p:first-child {
+    margin-top: 0;
+}
+
+.ef-details p:last-child {
+    margin-bottom: 0;
+}
+
+.ef-details span {
+    color: #66756B;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.ef-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ef-modal label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ef-quantity-control {
+    display: flex;
+    width: 150px;
+    border: 1px solid #DFE7DB;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.ef-quantity-control button {
+    width: 42px;
+    min-height: 42px;
+    flex-shrink: 0;
+    border: none;
+    background: #F3F5F2;
+    color: #245D43;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+.ef-quantity-control input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    text-align: center;
+    color: #24352B;
+    appearance: textfield;
+}
+
+.ef-quantity-control input::-webkit-inner-spin-button,
+.ef-quantity-control input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.ef-modal small {
+    color: #66756B;
+    margin-bottom: 8px;
+}
+
+.ef-secondary {
+    padding: 12px;
+    border: 1px solid #DFE7DB;
+    border-radius: 8px;
+    background: white;
+    color: #245D43;
+    cursor: pointer;
+}
+
+.ef-error {
+    font-size: 13px;
+    color: #C0392B;
+}
+
+/* Responsive layout */
+@media (min-width: 1350px) {
+    .ef-products.grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(235px, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .ef-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .ef-filter-row select {
+        flex: 1;
+        min-width: 130px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ef-heading h1 {
+        font-size: 25px;
+    }
+
+    .ef-heading p {
+        font-size: 13px;
+    }
+
+    .ef-filter-label {
+        width: 100%;
+    }
+
+    .ef-filter-row select {
+        width: calc(50% - 5px);
+        min-width: 0;
+    }
+
+    .ef-toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .ef-toolbar-actions select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ef-products.grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .ef-food-image {
+        height: 115px;
+        margin: 7px 7px 0;
+    }
+
+    .ef-card-content {
+        padding: 12px;
+    }
+
+    .ef-card h3 {
+        font-size: 14px;
+    }
+
+    .ef-price strong {
+        font-size: 19px;
+    }
+
+    .ef-primary {
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+
+    .ef-products.list .ef-food-image {
+        width: 105px;
+        min-height: 155px;
+        margin: 8px;
+    }
+
+    .ef-products.list .ef-card-content {
+        padding: 13px;
+    }
+
+    .ef-modal {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 360px) {
+    .ef-products.grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
