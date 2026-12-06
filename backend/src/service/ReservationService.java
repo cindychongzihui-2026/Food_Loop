@@ -187,33 +187,94 @@ public class ReservationService {
         }
     }
 
+    private String shortOrderId(Reservation r) {
+
+        String id = r.getReservationId();
+
+        if (id.startsWith("R-")) {
+            id = id.substring(2);
+        }
+
+        return "#" + id.substring(
+                0, Math.min(8, id.length()))
+                .toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private String notificationFoodName(Reservation r) {
+
+        try {
+
+            FoodItem food = foodService.findById(r.getFoodId());
+
+            return food == null
+                    ? "food"
+                    : food.getFoodName();
+
+        } catch (IllegalArgumentException e) {
+
+            return "food";
+        }
+    }
+
     private void notifyReservationCreated(Reservation r) {
+
+        String order = shortOrderId(r);
+        String food = notificationFoodName(r);
 
         sendNotification(
                 r.getStudentId(),
-                "Your reservation " + r.getReservationId()
+                "Your reservation " + order
+                        + " for " + r.getQuantity()
+                        + " portion(s) of " + food
                         + " has been created successfully. "
                         + "Please collect your food before the deadline.");
 
         sendNotification(
                 r.getCafeteriaId(),
-                "A student has made a new reservation "
-                        + r.getReservationId()
-                        + " for " + r.getQuantity() + " portion(s).");
+                "A student has reserved "
+                        + r.getQuantity()
+                        + " portion(s) of " + food
+                        + ". Order " + order + ".");
     }
 
     private void notifyReservationCancelled(Reservation r) {
 
+        String order = shortOrderId(r);
+        String food = notificationFoodName(r);
+
         sendNotification(
                 r.getStudentId(),
-                "Your reservation " + r.getReservationId()
+                "Your reservation " + order
+                        + " for " + food
                         + " has been cancelled successfully.");
 
         sendNotification(
                 r.getCafeteriaId(),
-                "Reservation " + r.getReservationId()
+                "Order " + order
                         + " for " + r.getQuantity()
-                        + " portion(s) has been cancelled by the student.");
+                        + " portion(s) of " + food
+                        + " has been cancelled by the student.");
+    }
+
+    private void notifyReservationCollected(Reservation r) {
+
+        String order = shortOrderId(r);
+        String food = notificationFoodName(r);
+
+        sendNotification(
+                r.getStudentId(),
+                "Your reservation " + order
+                        + " for " + r.getQuantity()
+                        + " portion(s) of " + food
+                        + " has been collected successfully. "
+                        + "Thank you for helping reduce food waste!");
+
+        sendNotification(
+                r.getCafeteriaId(),
+                "Order " + order
+                        + " for " + r.getQuantity()
+                        + " portion(s) of " + food
+                        + " has been collected successfully.");
     }
 
     public synchronized Reservation reserve(
@@ -630,21 +691,8 @@ public class ReservationService {
         }
 
         // Automatically notify the student after successful collection
-        try {
-
-            notificationService.add(
-                    r.getStudentId(),
-                    "Your reservation " + r.getReservationId()
-                            + " has been collected successfully. "
-                            + "Thank you for helping reduce food waste!");
-
-        } catch (StorageFullException | IOException
-                | IllegalArgumentException e) {
-
-            System.err.println(
-                    "Collection succeeded, but notification failed: "
-                            + e.getMessage());
-        }
+        // Notify both parties after successful collection
+        notifyReservationCollected(r);
 
         return r;
     }

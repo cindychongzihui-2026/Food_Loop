@@ -205,22 +205,34 @@ public class NotificationHandler implements HttpHandler {
                 String type = "GENERAL";
                 String title = "FoodLoop Update";
 
-                if (message.contains("cancel")) {
+                if (message.contains("has been cancelled")) {
 
                         type = "CANCELLED";
                         title = "Reservation Cancelled";
 
-                } else if (message.contains("expired")) {
+                } else if (message.contains("has been expired")
+                                || message.contains("has expired")) {
 
                         type = "EXPIRED";
                         title = "Reservation Expired";
 
-                } else if (message.contains("collected")
+                } else if (message.contains("has been collected successfully")
                                 || message.contains("collection confirmed")
                                 || message.contains("collection successful")) {
 
                         type = "COLLECTED";
-                        title = "Collection Completed";
+                        title = "Collection Successful";
+
+                } else if (message.startsWith("a student has reserved")
+                                || message.startsWith("a student has made a new reservation")) {
+
+                        type = "RESERVATION";
+                        title = "New Reservation";
+
+                } else if (message.contains("has been created successfully")) {
+
+                        type = "RESERVATION";
+                        title = "Reservation Successful";
 
                 } else if (message.contains("reminder")
                                 || message.contains("deadline")) {
