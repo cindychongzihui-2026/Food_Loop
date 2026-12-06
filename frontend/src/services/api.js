@@ -223,6 +223,10 @@ export function getFoods(
   return request(`/foods?${params.toString()}`);
 }
 
+export function getCafeteriaOptions() {
+  return request("/foods/cafeterias");
+}
+
 export function getFoodById(foodId) {
   return request(
     `/foods/${encodeURIComponent(foodId)}`

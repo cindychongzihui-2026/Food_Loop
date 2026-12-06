@@ -3,7 +3,8 @@ import {
     getFoods,
     getFoodById,
     createReservation,
-    getFoodImageUrl
+    getFoodImageUrl,
+    getCafeteriaOptions
 } from "../../services/api";
 
 import FoodLoopLogo from "../../assets/foodloop-logo.png";
@@ -133,34 +134,26 @@ function ExploreFood({ onNavigate }) {
     const [reservationError, setReservationError] = useState("");
 
     // Load cafeteria options from available listings
+    // Load cafeteria options from Java backend
     useEffect(() => {
+
         let cancelled = false;
 
         async function loadCafeterias() {
+
             try {
-                const result = await getFoods();
 
-                const options = [];
-
-                for (const food of result || []) {
-                    const exists = options.some(
-                        item => item.id === food.cafeteriaId
-                    );
-
-                    if (!exists) {
-                        options.push({
-                            id: food.cafeteriaId,
-                            name: food.cafeteriaName
-                                || "Campus Cafeteria"
-                        });
-                    }
-                }
+                const options = await getCafeteriaOptions();
 
                 if (!cancelled) {
-                    setCafeterias(options);
+                    setCafeterias(options || []);
                 }
+
             } catch {
-                // Food request will display the API error.
+
+                if (!cancelled) {
+                    setCafeterias([]);
+                }
             }
         }
 
@@ -169,6 +162,7 @@ function ExploreFood({ onNavigate }) {
         return () => {
             cancelled = true;
         };
+
     }, [refresh]);
 
     // Request filtered and sorted food from Java backend

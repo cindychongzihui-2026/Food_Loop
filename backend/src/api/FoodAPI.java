@@ -96,6 +96,11 @@ public class FoodAPI implements HttpHandler {
 
                                 handleCafeteriaOverview(exchange);
 
+                        } else if (path.equals("/api/foods/cafeterias")
+                                        && method.equalsIgnoreCase("GET")) {
+
+                                handleCafeteriaOptions(exchange);
+
                         } else if (path.startsWith("/api/foods/")
                                         && method.equalsIgnoreCase("GET")) {
 
@@ -274,6 +279,65 @@ public class FoodAPI implements HttpHandler {
 
                 sendSuccess(exchange, 200,
                                 new DataResponse(toFoodJsonArray(result)));
+        }
+
+        // GET /api/foods/cafeterias
+        private void handleCafeteriaOptions(
+                        HttpExchange exchange) throws IOException {
+
+                FoodItem[] foods = foodService.browse(
+                                null, null, "deadlineAsc");
+
+                JsonObject[] options = new JsonObject[foods.length];
+
+                int count = 0;
+
+                for (int i = 0; i < foods.length; i++) {
+
+                        String cafeteriaId = foods[i].getCafeteriaId();
+
+                        User owner = userService.findById(cafeteriaId);
+
+                        if (!(owner instanceof Cafeteria cafeteria)
+                                        || !owner.isActive()) {
+                                continue;
+                        }
+
+                        boolean exists = false;
+
+                        for (int j = 0; j < count; j++) {
+
+                                if (options[j].get("id").getAsString()
+                                                .equals(cafeteriaId)) {
+
+                                        exists = true;
+                                        break;
+                                }
+                        }
+
+                        if (!exists) {
+
+                                JsonObject option = new JsonObject();
+
+                                option.addProperty("id", cafeteriaId);
+
+                                option.addProperty(
+                                                "name",
+                                                cafeteria.getCafeteriaName());
+
+                                options[count] = option;
+                                count++;
+                        }
+                }
+
+                JsonObject[] result = new JsonObject[count];
+
+                for (int i = 0; i < count; i++) {
+                        result[i] = options[i];
+                }
+
+                sendSuccess(exchange, 200,
+                                new DataResponse(result));
         }
 
         // GET /api/foods/{foodId}
