@@ -14,16 +14,22 @@ import com.sun.net.httpserver.HttpHandler;
 
 import service.UserService;
 import service.ReservationService;
+import service.FoodService;
+import service.FoodImageService;
+import service.OrderSeenService;
 
 import model.User;
 import model.Reservation;
 import model.ReservationStatus;
+import model.FoodItem;
+import model.Cafeteria;
 
 import exception.InvalidSessionException;
 import exception.InvalidReservationException;
 import exception.InvalidQuantityException;
 import exception.InsufficientStockException;
 import exception.StorageFullException;
+import exception.InvalidFoodException;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -35,6 +41,9 @@ public class ReservationHandler implements HttpHandler {
 
         private final UserService userService;
         private final ReservationService reservationService;
+        private final FoodService foodService;
+        private final FoodImageService imageService;
+        private final OrderSeenService orderSeenService;
 
         private final Gson gson = new GsonBuilder()
                         .serializeNulls()
@@ -43,10 +52,16 @@ public class ReservationHandler implements HttpHandler {
 
         public ReservationHandler(
                         UserService userService,
-                        ReservationService reservationService) {
+                        ReservationService reservationService,
+                        FoodService foodService,
+                        FoodImageService imageService,
+                        OrderSeenService orderSeenService) {
 
                 this.userService = userService;
                 this.reservationService = reservationService;
+                this.foodService = foodService;
+                this.imageService = imageService;
+                this.orderSeenService = orderSeenService;
         }
 
         @Override
@@ -74,6 +89,11 @@ public class ReservationHandler implements HttpHandler {
                                         && method.equalsIgnoreCase("GET")) {
 
                                 handleGetReservationOverview(exchange);
+
+                        } else if (path.equals("/api/reservations/history")
+                                        && method.equalsIgnoreCase("GET")) {
+
+                                handleReservationHistory(exchange);
 
                         } else if (path.equals("/api/reservations")
                                         && method.equalsIgnoreCase("POST")) {
@@ -457,6 +477,75 @@ public class ReservationHandler implements HttpHandler {
                 result.addProperty("status",
                                 reservation.getStatus().name());
 
+                // Food information
+                try {
+
+                        FoodItem food = foodService.findById(
+                                        reservation.getFoodId());
+
+                        result.addProperty(
+                                        "foodName",
+                                        food.getFoodName());
+
+                        result.addProperty(
+                                        "category",
+                                        food.getCategory());
+
+                        if (imageService.hasImage(food.getFoodId())) {
+
+                                result.addProperty(
+                                                "imageUrl",
+                                                "/api/food-images/" + food.getFoodId());
+
+                        } else {
+
+                                result.add("imageUrl", JsonNull.INSTANCE);
+                        }
+
+                } catch (InvalidFoodException e) {
+
+                        result.addProperty(
+                                        "foodName",
+                                        "Unavailable Food");
+
+                        result.addProperty("category", "");
+
+                        result.add("imageUrl", JsonNull.INSTANCE);
+                }
+
+                // Cafeteria information
+                User owner = userService.findById(
+                                reservation.getCafeteriaId());
+
+                if (owner instanceof Cafeteria cafeteria) {
+
+                        result.addProperty(
+                                        "cafeteriaName",
+                                        cafeteria.getCafeteriaName());
+
+                        result.addProperty(
+                                        "location",
+                                        cafeteria.getLocation());
+
+                } else {
+
+                        result.addProperty(
+                                        "cafeteriaName",
+                                        "Unavailable Cafeteria");
+
+                        result.addProperty("location", "");
+                }
+
+                // Student information
+                User student = userService.findById(
+                                reservation.getStudentId());
+
+                result.addProperty(
+                                "studentName",
+                                student == null
+                                                ? "Unavailable Student"
+                                                : student.getName());
+
                 return result;
         }
 
@@ -637,6 +726,172 @@ public class ReservationHandler implements HttpHandler {
                 } else {
                         data.add("nextCollection", toJson(nextCollection));
                 }
+
+                JsonObject response = new JsonObject();
+
+                response.add("data", data);
+
+                sendResponse(exchange, 200, response);
+        }
+
+        private void handleReservationHistory(
+                        HttpExchange exchange)
+                        throws IOException, InvalidSessionException {
+
+                User user = getAuthenticatedUser(exchange);
+
+                if (!user.getRole().equals("STUDENT")
+                                && !user.getRole().equals("CAFETERIA")) {
+
+                        sendError(exchange, 403,
+                                        "FORBIDDEN",
+                                        "Access denied.");
+
+                        return;
+                }
+
+                reservationService.expireDue();
+
+                Reservation[] reservations = reservationService.listFor(user);
+
+                String search = "";
+                String statusFilter = "ALL";
+
+                String rawQuery = exchange.getRequestURI().getRawQuery();
+
+                if (rawQuery != null) {
+
+                        for (String parameter : rawQuery.split("&")) {
+
+                                String[] parts = parameter.split("=", 2);
+
+                                String key = java.net.URLDecoder.decode(
+                                                parts[0], StandardCharsets.UTF_8);
+
+                                String value = parts.length > 1
+                                                ? java.net.URLDecoder.decode(
+                                                                parts[1], StandardCharsets.UTF_8)
+                                                : "";
+
+                                if (key.equals("query")) {
+
+                                        search = value.trim().toLowerCase(
+                                                        java.util.Locale.ROOT);
+
+                                } else if (key.equals("status")) {
+
+                                        statusFilter = value;
+                                }
+                        }
+                }
+
+                int reservedCount = 0;
+                int collectedCount = 0;
+                int cancelledCount = 0;
+                int expiredCount = 0;
+
+                long collectedPortions = 0;
+                long moneySavedCents = 0;
+
+                // Sort newest orders first using insertion sort
+                for (int i = 1; i < reservations.length; i++) {
+
+                        Reservation current = reservations[i];
+                        int j = i - 1;
+
+                        while (j >= 0
+                                        && reservations[j].getReservedAt()
+                                                        .isBefore(current.getReservedAt())) {
+
+                                reservations[j + 1] = reservations[j];
+                                j--;
+                        }
+
+                        reservations[j + 1] = current;
+                }
+
+                JsonArray filtered = new JsonArray();
+
+                for (int i = 0; i < reservations.length; i++) {
+
+                        Reservation r = reservations[i];
+
+                        switch (r.getStatus()) {
+
+                                case RESERVED:
+                                        reservedCount++;
+                                        break;
+
+                                case COLLECTED:
+                                        collectedCount++;
+                                        collectedPortions += r.getQuantity();
+
+                                        moneySavedCents += r.calculateMoneySavedCents();
+                                        break;
+
+                                case CANCELLED:
+                                        cancelledCount++;
+                                        break;
+
+                                case EXPIRED:
+                                        expiredCount++;
+                                        break;
+                        }
+
+                        JsonObject json = toJson(r);
+
+                        boolean matchesStatus = statusFilter.equalsIgnoreCase("ALL")
+                                        || r.getStatus().name()
+                                                        .equalsIgnoreCase(statusFilter);
+
+                        boolean matchesSearch = search.isEmpty()
+                                        || json.get("foodName").getAsString()
+                                                        .toLowerCase(java.util.Locale.ROOT)
+                                                        .contains(search)
+                                        || json.get("cafeteriaName").getAsString()
+                                                        .toLowerCase(java.util.Locale.ROOT)
+                                                        .contains(search)
+                                        || r.getReservationId()
+                                                        .toLowerCase(java.util.Locale.ROOT)
+                                                        .contains(search);
+
+                        if (user.getRole().equals("CAFETERIA")) {
+
+                                matchesSearch = matchesSearch
+                                                || json.get("studentName").getAsString()
+                                                                .toLowerCase(java.util.Locale.ROOT)
+                                                                .contains(search);
+                        }
+
+                        if (matchesStatus && matchesSearch) {
+                                filtered.add(json);
+                        }
+                }
+
+                JsonObject data = new JsonObject();
+
+                data.addProperty(
+                                "totalReservations",
+                                reservations.length);
+
+                data.addProperty("reservedCount", reservedCount);
+                data.addProperty("collectedCount", collectedCount);
+                data.addProperty("cancelledCount", cancelledCount);
+                data.addProperty("expiredCount", expiredCount);
+
+                data.addProperty(
+                                "collectedPortions",
+                                collectedPortions);
+
+                data.addProperty(
+                                "moneySavedCents",
+                                moneySavedCents);
+
+                data.add("reservations", filtered);
+
+                data.addProperty(
+                                "orderVersion",
+                                orderSeenService.getCurrentVersion(user));
 
                 JsonObject response = new JsonObject();
 

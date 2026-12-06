@@ -61,6 +61,16 @@ public class NotificationHandler implements HttpHandler {
 
                                 handleGetNotifications(exchange);
 
+                        } else if (path.equals("/api/notifications/overview")
+                                        && method.equalsIgnoreCase("GET")) {
+
+                                handleNotificationOverview(exchange);
+
+                        } else if (path.equals("/api/notifications/read-all")
+                                        && method.equalsIgnoreCase("PATCH")) {
+
+                                handleMarkAllRead(exchange);
+
                         } else if (path.matches("/api/notifications/[^/]+/read")
                                         && method.equalsIgnoreCase("PATCH")) {
 
@@ -189,6 +199,45 @@ public class NotificationHandler implements HttpHandler {
                 result.addProperty("read",
                                 notification.isRead());
 
+                String message = notification.getMessage()
+                                .toLowerCase(java.util.Locale.ROOT);
+
+                String type = "GENERAL";
+                String title = "FoodLoop Update";
+
+                if (message.contains("cancel")) {
+
+                        type = "CANCELLED";
+                        title = "Reservation Cancelled";
+
+                } else if (message.contains("expired")) {
+
+                        type = "EXPIRED";
+                        title = "Reservation Expired";
+
+                } else if (message.contains("collected")
+                                || message.contains("collection confirmed")
+                                || message.contains("collection successful")) {
+
+                        type = "COLLECTED";
+                        title = "Collection Completed";
+
+                } else if (message.contains("reminder")
+                                || message.contains("deadline")) {
+
+                        type = "REMINDER";
+                        title = "Collection Reminder";
+
+                } else if (message.contains("reservation")
+                                || message.contains("reserved")) {
+
+                        type = "RESERVATION";
+                        title = "Reservation Update";
+                }
+
+                result.addProperty("type", type);
+                result.addProperty("title", title);
+
                 return result;
         }
 
@@ -247,5 +296,118 @@ public class NotificationHandler implements HttpHandler {
                 try (OutputStream output = exchange.getResponseBody()) {
                         output.write(data);
                 }
+        }
+
+        private void handleNotificationOverview(
+                        HttpExchange exchange)
+                        throws IOException, InvalidSessionException {
+
+                User user = getAuthenticatedUser(exchange);
+
+                Notification[] notifications = notificationService.listFor(user);
+
+                String filter = "ALL";
+
+                String query = exchange.getRequestURI().getRawQuery();
+
+                if (query != null) {
+
+                        for (String parameter : query.split("&")) {
+
+                                String[] parts = parameter.split("=", 2);
+
+                                if (parts.length == 2
+                                                && parts[0].equals("filter")) {
+
+                                        filter = java.net.URLDecoder.decode(
+                                                        parts[1],
+                                                        StandardCharsets.UTF_8);
+                                }
+                        }
+                }
+
+                if (!filter.equals("ALL")
+                                && !filter.equals("UNREAD")) {
+
+                        throw new IllegalArgumentException(
+                                        "Invalid notification filter.");
+                }
+
+                // Sort newest notifications first
+                for (int i = 1; i < notifications.length; i++) {
+
+                        Notification current = notifications[i];
+
+                        int j = i - 1;
+
+                        while (j >= 0
+                                        && notifications[j].getCreatedAt()
+                                                        .isBefore(current.getCreatedAt())) {
+
+                                notifications[j + 1] = notifications[j];
+                                j--;
+                        }
+
+                        notifications[j + 1] = current;
+                }
+
+                int unreadCount = 0;
+
+                JsonArray result = new JsonArray();
+
+                for (int i = 0; i < notifications.length; i++) {
+
+                        Notification n = notifications[i];
+
+                        if (!n.isRead()) {
+                                unreadCount++;
+                        }
+
+                        if (filter.equals("ALL") || !n.isRead()) {
+
+                                result.add(toJson(n));
+                        }
+                }
+
+                JsonObject data = new JsonObject();
+
+                data.addProperty(
+                                "totalCount",
+                                notifications.length);
+
+                data.addProperty(
+                                "unreadCount",
+                                unreadCount);
+
+                data.add("notifications", result);
+
+                JsonObject response = new JsonObject();
+
+                response.add("data", data);
+
+                sendResponse(exchange, 200, response);
+        }
+
+        private void handleMarkAllRead(
+                        HttpExchange exchange)
+                        throws IOException,
+                        InvalidSessionException,
+                        InvalidReservationException {
+
+                User user = getAuthenticatedUser(exchange);
+
+                int updatedCount = notificationService.markAllRead(user);
+
+                JsonObject data = new JsonObject();
+
+                data.addProperty(
+                                "updatedCount",
+                                updatedCount);
+
+                JsonObject response = new JsonObject();
+
+                response.add("data", data);
+
+                sendResponse(exchange, 200, response);
         }
 }

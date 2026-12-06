@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { NavIcon } from "./Navbar";
-
+import { BadgeNavIcon } from "./Navbar";
 import {
     getNavigationItems,
     isNavigationActive,
@@ -12,10 +11,24 @@ function BottomNav({
     user,
     currentPage,
     onNavigate,
+    badges = {},
 }) {
     const [moreOpen, setMoreOpen] = useState(false);
 
     const items = getNavigationItems(user.role);
+
+    function hasBadge(page) {
+
+        if (page === "notifications") {
+            return badges.unreadNotificationCount > 0;
+        }
+
+        if (page === "reservations") {
+            return Boolean(badges.hasOrderUpdates);
+        }
+
+        return false;
+    }
 
     const hasMore = items.length > 5;
 
@@ -70,7 +83,10 @@ function BottomNav({
                                 }
                                 onClick={() => navigateTo(item.page)}
                             >
-                                <NavIcon name={item.icon} />
+                                <BadgeNavIcon
+                                    name={item.icon}
+                                    showDot={hasBadge(item.page)}
+                                />
                                 <span>{item.label}</span>
                             </button>
                         );
@@ -96,7 +112,11 @@ function BottomNav({
                         onClick={() => navigateTo(item.page)}
                     >
                         <span className="fl-bottom-nav-icon">
-                            <NavIcon name={item.icon} size={22} />
+                            <BadgeNavIcon
+                                name={item.icon}
+                                size={22}
+                                showDot={hasBadge(item.page)}
+                            />
                         </span>
 
                         <span>{item.label}</span>
@@ -116,7 +136,13 @@ function BottomNav({
                     onClick={() => setMoreOpen(!moreOpen)}
                 >
                     <span className="fl-bottom-nav-icon">
-                        <NavIcon name="more" size={22} />
+                        <BadgeNavIcon
+                            name="more"
+                            size={22}
+                            showDot={
+                                moreItems.some(item => hasBadge(item.page))
+                            }
+                        />
                     </span>
 
                     <span>More</span>

@@ -317,3 +317,44 @@ export async function uploadFoodImage(foodId, file) {
 
   return result.data;
 }
+export function getReservationHistory(
+  query = "",
+  status = "ALL"
+) {
+  const params = new URLSearchParams({
+    query,
+    status
+  });
+
+  return request(
+    `/reservations/history?${params.toString()}`
+  );
+}
+
+export function getNotificationOverview(filter = "ALL") {
+
+  const params = new URLSearchParams({
+    filter
+  });
+
+  return request(
+    `/notifications/overview?${params.toString()}`
+  );
+}
+
+export function markAllNotificationsRead() {
+
+  return request("/notifications/read-all", {
+    method: "PATCH"
+  });
+}
+export function getNavigationBadges() {
+  return request("/navigation/badges");
+}
+
+export function markOrdersSeen(version) {
+  return request("/navigation/orders-seen", {
+    method: "PATCH",
+    body: JSON.stringify({ version })
+  });
+}

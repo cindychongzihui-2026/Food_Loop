@@ -116,11 +116,33 @@ export function NavIcon({ name, size = 22 }) {
     );
 }
 
+export function BadgeNavIcon({
+    name,
+    size = 22,
+    showDot = false
+}) {
+    return (
+        <span className="fl-badge-icon">
+
+            <NavIcon name={name} size={size} />
+
+            {showDot && (
+                <span
+                    className="fl-nav-red-dot"
+                    aria-label="New updates"
+                />
+            )}
+
+        </span>
+    );
+}
+
 function Navbar({
     user,
     currentPage,
     onNavigate,
     onLogout,
+    badges = {},
 }) {
     const items = getNavigationItems(user.role);
 
@@ -162,7 +184,17 @@ function Navbar({
                                 aria-current={active ? "page" : undefined}
                                 onClick={() => onNavigate(item.page)}
                             >
-                                <NavIcon name={item.icon} size={19} />
+                                <BadgeNavIcon
+                                    name={item.icon}
+                                    size={19}
+                                    showDot={
+                                        (item.page === "notifications" &&
+                                            badges.unreadNotificationCount > 0)
+                                        ||
+                                        (item.page === "reservations" &&
+                                            badges.hasOrderUpdates)
+                                    }
+                                />
                                 <span>{item.label}</span>
                             </button>
                         );

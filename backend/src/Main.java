@@ -6,6 +6,8 @@ import java.io.OutputStream;
 
 import service.UserService;
 import service.FoodImageService;
+import service.OrderSeenService;
+import api.NavigationBadgeHandler;
 import api.FoodImageHandler;
 import api.AuthHandler;
 import api.UserHandler;
@@ -39,6 +41,7 @@ public class Main {
 
                 reservationService.load();
                 reservationService.expireDue();
+                OrderSeenService orderSeenService = new OrderSeenService(reservationService);
                 service.ImpactService impactService = new service.ImpactService(reservationService);
                 impactService.load();
 
@@ -75,9 +78,14 @@ public class Main {
                                                 userService,
                                                 notificationService));
 
-                server.createContext("/api/reservations",
-                                new ReservationHandler(userService, reservationService));
-
+                server.createContext(
+                                "/api/reservations",
+                                new ReservationHandler(
+                                                userService,
+                                                reservationService,
+                                                foodService,
+                                                foodImageService,
+                                                orderSeenService));
                 // Food Management API
                 FoodAPI foodAPI = new FoodAPI(
                                 foodService,
@@ -117,6 +125,13 @@ public class Main {
                                 os.write(data);
                         }
                 });
+
+                server.createContext(
+                                "/api/navigation",
+                                new NavigationBadgeHandler(
+                                                userService,
+                                                notificationService,
+                                                orderSeenService));
 
                 server.start();
 

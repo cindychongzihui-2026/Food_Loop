@@ -322,15 +322,13 @@ public class FoodService {
 
             if (query != null && !query.trim().isEmpty()) {
 
-                String searchText = query.trim().toLowerCase();
+                String keyword = query.trim()
+                        .toLowerCase(java.util.Locale.ROOT);
 
-                boolean nameMatches = food.getFoodName()
-                        .toLowerCase().contains(searchText);
+                if (!food.getFoodName()
+                        .toLowerCase(java.util.Locale.ROOT)
+                        .contains(keyword)) {
 
-                boolean descriptionMatches = food.getDescription()
-                        .toLowerCase().contains(searchText);
-
-                if (!nameMatches && !descriptionMatches) {
                     continue;
                 }
             }

@@ -17,204 +17,261 @@ public class NotificationService {
 
     private int notificationCount = 0;
 
-    public void add(String userId, String message)
-        throws StorageFullException, IOException {
+    public synchronized void add(String userId, String message)
+            throws StorageFullException, IOException {
 
-    if (userId == null || userId.isBlank()
-            || message == null || message.isBlank()) {
+        if (userId == null || userId.isBlank()
+                || message == null || message.isBlank()) {
 
-        throw new IllegalArgumentException(
-                "User ID and message cannot be empty.");
-    }
+            throw new IllegalArgumentException(
+                    "User ID and message cannot be empty.");
+        }
 
-    if (userId.contains("|") || userId.contains("\n")
-            || userId.contains("\r")
-            || message.contains("|") || message.contains("\n")
-            || message.contains("\r")) {
+        if (userId.contains("|") || userId.contains("\n")
+                || userId.contains("\r")
+                || message.contains("|") || message.contains("\n")
+                || message.contains("\r")) {
 
-        throw new IllegalArgumentException(
-                "Invalid characters in notification.");
-    }
+            throw new IllegalArgumentException(
+                    "Invalid characters in notification.");
+        }
 
-    if (notificationCount >= notifications.length) {
+        if (notificationCount >= notifications.length) {
 
-        throw new StorageFullException(
-                "Notification storage is full.");
-    }
+            throw new StorageFullException(
+                    "Notification storage is full.");
+        }
 
-    String notificationId = UUID.randomUUID().toString();
+        String notificationId = UUID.randomUUID().toString();
 
-    Notification notification = new Notification(
-            notificationId,
-            userId,
-            message,
-            LocalDateTime.now(),
-            false
-    );
+        Notification notification = new Notification(
+                notificationId,
+                userId,
+                message,
+                LocalDateTime.now(),
+                false);
 
-    notifications[notificationCount] = notification;
-    notificationCount++;
+        notifications[notificationCount] = notification;
+        notificationCount++;
 
-    try {
+        try {
 
-        save();
+            save();
 
-    } catch (IOException e) {
+        } catch (IOException e) {
 
-        notificationCount--;
-        notifications[notificationCount] = null;
+            notificationCount--;
+            notifications[notificationCount] = null;
 
-        throw e;
-    }
-}
-public Notification[] listFor(User actor) {
-
-    int count = 0;
-
-    for (int i = 0; i < notificationCount; i++) {
-        if (notifications[i].getUserId().equals(actor.getUserId())) {
-            count++;
+            throw e;
         }
     }
 
-    Notification[] result = new Notification[count];
+    public synchronized Notification[] listFor(User actor) {
 
-    int index = 0;
+        int count = 0;
 
-    for (int i = 0; i < notificationCount; i++) {
-        if (notifications[i].getUserId().equals(actor.getUserId())) {
-            result[index] = notifications[i];
-            index++;
+        for (int i = 0; i < notificationCount; i++) {
+            if (notifications[i].getUserId().equals(actor.getUserId())) {
+                count++;
+            }
         }
+
+        Notification[] result = new Notification[count];
+
+        int index = 0;
+
+        for (int i = 0; i < notificationCount; i++) {
+            if (notifications[i].getUserId().equals(actor.getUserId())) {
+                result[index] = notifications[i];
+                index++;
+            }
+        }
+
+        return result;
     }
 
-    return result;
-}
-public void markRead(User actor, String notificationId)
-        throws InvalidReservationException, IOException {
+    public synchronized void markRead(User actor, String notificationId)
+            throws InvalidReservationException, IOException {
 
-    if (actor == null || !actor.isActive()) {
+        if (actor == null || !actor.isActive()) {
 
-        throw new InvalidReservationException(
-                "Invalid user.");
-    }
+            throw new InvalidReservationException(
+                    "Invalid user.");
+        }
 
-    for (int i = 0; i < notificationCount; i++) {
+        for (int i = 0; i < notificationCount; i++) {
 
-        Notification n = notifications[i];
+            Notification n = notifications[i];
 
-        if (n.getNotificationId().equals(notificationId)
-                && n.getUserId().equals(actor.getUserId())) {
+            if (n.getNotificationId().equals(notificationId)
+                    && n.getUserId().equals(actor.getUserId())) {
 
-            if (n.isRead()) {
+                if (n.isRead()) {
+                    return;
+                }
+
+                n.markAsRead();
+
+                try {
+
+                    save();
+
+                } catch (IOException e) {
+
+                    notifications[i] = new Notification(
+                            n.getNotificationId(),
+                            n.getUserId(),
+                            n.getMessage(),
+                            n.getCreatedAt(),
+                            false);
+
+                    throw e;
+                }
+
                 return;
             }
+        }
 
-            n.markAsRead();
+        throw new InvalidReservationException(
+                "Notification not found.");
+    }
+
+    public synchronized void save() throws IOException {
+
+        String[] records = new String[notificationCount];
+
+        for (int i = 0; i < notificationCount; i++) {
+
+            Notification n = notifications[i];
+
+            records[i] = n.getNotificationId() + "|"
+                    + n.getUserId() + "|"
+                    + n.getMessage() + "|"
+                    + n.getCreatedAt() + "|"
+                    + n.isRead();
+        }
+
+        FileManager.writeLines(
+                NOTIFICATION_FILE,
+                records,
+                notificationCount);
+    }
+
+    public synchronized void load() throws IOException {
+
+        FileManager.ensureFileExists(NOTIFICATION_FILE);
+
+        String[] records = FileManager.readLines(
+                NOTIFICATION_FILE,
+                notifications.length);
+
+        Notification[] loaded = new Notification[notifications.length];
+
+        int count = 0;
+
+        for (int i = 0; i < records.length; i++) {
+
+            String[] parts = records[i].split("\\|", -1);
+
+            if (parts.length != 5) {
+                throw new IOException(
+                        "Invalid notification record at line " + (i + 1));
+            }
 
             try {
 
-                save();
+                String notificationId = parts[0];
+                String userId = parts[1];
+                String message = parts[2];
 
-            } catch (IOException e) {
+                LocalDateTime createdAt = LocalDateTime.parse(parts[3]);
 
-                notifications[i] = new Notification(
-                        n.getNotificationId(),
-                        n.getUserId(),
-                        n.getMessage(),
-                        n.getCreatedAt(),
-                        false
-                );
+                if (!parts[4].equals("true")
+                        && !parts[4].equals("false")) {
 
-                throw e;
+                    throw new IOException("Invalid read status.");
+                }
+
+                boolean read = Boolean.parseBoolean(parts[4]);
+
+                Notification n = new Notification(
+                        notificationId,
+                        userId,
+                        message,
+                        createdAt,
+                        read);
+
+                loaded[count] = n;
+                count++;
+
+            } catch (RuntimeException e) {
+
+                throw new IOException(
+                        "Invalid notification at line " + (i + 1), e);
             }
-
-            return;
         }
+
+        notifications = loaded;
+        notificationCount = count;
     }
 
-    throw new InvalidReservationException(
-            "Notification not found.");
-}
-public void save() throws IOException {
+    public synchronized int markAllRead(User actor)
+            throws InvalidReservationException, IOException {
 
-    String[] records = new String[notificationCount];
+        if (actor == null || !actor.isActive()) {
 
-    for (int i = 0; i < notificationCount; i++) {
+            throw new InvalidReservationException(
+                    "Invalid user.");
+        }
 
-        Notification n = notifications[i];
+        boolean[] changed = new boolean[notificationCount];
 
-        records[i] = n.getNotificationId() + "|"
-                + n.getUserId() + "|"
-                + n.getMessage() + "|"
-                + n.getCreatedAt() + "|"
-                + n.isRead();
-    }
+        int updatedCount = 0;
 
-    FileManager.writeLines(
-            NOTIFICATION_FILE,
-            records,
-            notificationCount
-    );
-}
-public void load() throws IOException {
+        for (int i = 0; i < notificationCount; i++) {
 
-    FileManager.ensureFileExists(NOTIFICATION_FILE);
+            Notification n = notifications[i];
 
-    String[] records = FileManager.readLines(
-            NOTIFICATION_FILE,
-            notifications.length
-    );
+            if (n.getUserId().equals(actor.getUserId())
+                    && !n.isRead()) {
 
-    Notification[] loaded = new Notification[notifications.length];
+                n.markAsRead();
 
-    int count = 0;
+                changed[i] = true;
+                updatedCount++;
+            }
+        }
 
-    for (int i = 0; i < records.length; i++) {
-
-        String[] parts = records[i].split("\\|", -1);
-
-        if (parts.length != 5) {
-            throw new IOException(
-                    "Invalid notification record at line " + (i + 1));
+        if (updatedCount == 0) {
+            return 0;
         }
 
         try {
 
-            String notificationId = parts[0];
-            String userId = parts[1];
-            String message = parts[2];
+            save();
 
-            LocalDateTime createdAt =
-                    LocalDateTime.parse(parts[3]);
+        } catch (IOException e) {
 
-            if (!parts[4].equals("true")
-                    && !parts[4].equals("false")) {
+            // Restore previous read status if saving fails
+            for (int i = 0; i < notificationCount; i++) {
 
-                throw new IOException("Invalid read status.");
+                if (changed[i]) {
+
+                    Notification n = notifications[i];
+
+                    notifications[i] = new Notification(
+                            n.getNotificationId(),
+                            n.getUserId(),
+                            n.getMessage(),
+                            n.getCreatedAt(),
+                            false);
+                }
             }
 
-            boolean read = Boolean.parseBoolean(parts[4]);
-
-            Notification n = new Notification(
-                    notificationId,
-                    userId,
-                    message,
-                    createdAt,
-                    read
-            );
-
-            loaded[count] = n;
-            count++;
-
-        } catch (RuntimeException e) {
-
-            throw new IOException(
-                    "Invalid notification at line " + (i + 1), e);
+            throw e;
         }
-    }
 
-    notifications = loaded;
-    notificationCount = count;
-}
+        return updatedCount;
+    }
 }
