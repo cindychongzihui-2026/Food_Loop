@@ -75,6 +75,7 @@ public class ImpactReadHandler implements HttpHandler {
                 sendError(exchange, 401,
                         "INVALID_SESSION",
                         "Missing, invalid, or expired session token.");
+                return;
             } catch (SecurityException error) {
                 sendError(exchange, 403, "FORBIDDEN", error.getMessage());
                 return;
