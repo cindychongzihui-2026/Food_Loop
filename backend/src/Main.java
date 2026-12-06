@@ -48,9 +48,17 @@ public class Main {
                 api.ImpactAPI impactAPI = new api.ImpactAPI(
                                 impactService, new service.AIService(impactService));
                 service.ReportService reportService = new service.ReportService(impactService);
+                service.ReportAnalyticsService reportAnalyticsService = new service.ReportAnalyticsService(
+                                reservationService,
+                                impactService);
 
                 server.createContext("/api/waste", new api.WasteHandler(userService, impactAPI));
                 server.createContext("/api/reports", new api.ReportHandler(userService, reportService));
+                server.createContext(
+                                "/api/reports/analytics",
+                                new api.ReportAnalyticsHandler(
+                                                userService,
+                                                reportAnalyticsService));
 
                 api.ImpactReadHandler impactHandler = new api.ImpactReadHandler(userService, impactService, impactAPI);
                 server.createContext("/api/impact", impactHandler);

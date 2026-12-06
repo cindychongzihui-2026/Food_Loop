@@ -75,3 +75,42 @@ export async function generateReport(token) {
 
     return result.data;
 }
+export async function getReportAnalytics(token, period = "ALL") {
+
+    const response = await fetch(
+        `http://localhost:8080/api/reports/analytics?period=${encodeURIComponent(period)}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        handleInvalidSession(response, result, token);
+
+        throw new Error(
+            result?.error?.message ||
+            "Unable to load analytics report."
+        );
+    }
+
+    const data = result?.data;
+
+    if (
+        !data ||
+        !Number.isFinite(data.mealsRescued) ||
+        !Number.isFinite(data.moneySavedCents) ||
+        !Number.isFinite(data.recordedWasteKg) ||
+        !data.reservationStatuses ||
+        !Array.isArray(data.dailyTrend) ||
+        !Array.isArray(data.wasteByCategory) ||
+        !Array.isArray(data.wasteReasons)
+    ) {
+        throw new Error("Invalid analytics report data.");
+    }
+
+    return data;
+}

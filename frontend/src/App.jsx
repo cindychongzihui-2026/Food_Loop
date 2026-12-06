@@ -307,9 +307,15 @@ function App() {
       case "impact-dashboard":
         pageContent =
           role === "STUDENT" ? (
-            <StudentImpact token={token} />
+            <StudentImpact
+              token={token}
+              role={role}
+            />
           ) : (
-            <CafeteriaImpact token={token} />
+            <CafeteriaImpact
+              token={token}
+              role={role}
+            />
           );
         break;
 
