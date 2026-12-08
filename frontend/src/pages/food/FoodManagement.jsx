@@ -16,9 +16,10 @@ import "./FoodManagement.css";
 const categories = [
     "Rice",
     "Noodles",
+    "Western",
     "Bakery",
     "Snacks",
-    "Drinks",
+    "Beverages",
     "Others"
 ];
 

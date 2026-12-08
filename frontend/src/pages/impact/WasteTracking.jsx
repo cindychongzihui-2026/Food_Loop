@@ -7,6 +7,7 @@ import "./WastePage.css";
 const categories = [
     "Rice",
     "Noodles",
+    "Western",
     "Bakery",
     "Snacks",
     "Beverages",
