@@ -512,6 +512,9 @@
 
 /* Printable report */
 
+
+/* Printable report */
+
 @page {
     size: A4 landscape;
     margin: 10mm;
@@ -532,31 +535,54 @@
         background: white !important;
     }
 
+    .ar-page,
+    .ar-page * {
+        box-sizing: border-box;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
     .ar-page {
         position: absolute;
         top: 0;
         left: 0;
-        width: 100%;
-        max-width: none;
+        width: 277mm;
+        max-width: 277mm;
+        margin: 0;
         padding: 0;
-        print-color-adjust: exact;
-        -webkit-print-color-adjust: exact;
     }
 
     .ar-no-print {
         display: none !important;
     }
 
+    .ar-heading {
+        margin-bottom: 12px;
+    }
+
+    .ar-heading h1 {
+        font-size: 24px;
+    }
+
     .ar-chart-grid {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .ar-kpis {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .ar-kpi:last-child {
         grid-column: auto;
+    }
+
+    .ar-panel,
+    .ar-kpi {
+        padding: 16px;
+        min-width: 0;
     }
 
     .ar-panel,
@@ -565,7 +591,28 @@
     .ar-footer,
     .ar-extra-stats {
         break-inside: avoid;
+        page-break-inside: avoid;
         box-shadow: none;
+    }
+
+    .ar-chart,
+    .ar-donut {
+        width: 440px;
+        height: 180px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .ar-donut-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+    .ar-donut-center strong {
+        font-size: 23px;
     }
 
     .ar-reasons {
@@ -573,14 +620,15 @@
         overflow: visible;
     }
 
-    .ar-chart {
-        height: 220px;
+    .ar-page .recharts-tooltip-wrapper {
+        display: none !important;
     }
 
-    .ar-donut {
-        height: 180px;
+    .ar-page .recharts-surface {
+        outline: none !important;
     }
 }
+
 
 /* Custom Sustainability Report Banner */
 

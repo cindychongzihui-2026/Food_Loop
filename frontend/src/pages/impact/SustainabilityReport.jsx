@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 import {
     BarChart,
@@ -62,6 +63,26 @@ function ReportDashboard({ token }) {
     const [exportError, setExportError] = useState("");
     const [downloading, setDownloading] = useState(false);
     const [refresh, setRefresh] = useState(0);
+
+    const [printing, setPrinting] = useState(false);
+
+    useEffect(() => {
+        const beforePrint = () => {
+            flushSync(() => setPrinting(true));
+        };
+
+        const afterPrint = () => {
+            flushSync(() => setPrinting(false));
+        };
+
+        window.addEventListener("beforeprint", beforePrint);
+        window.addEventListener("afterprint", afterPrint);
+
+        return () => {
+            window.removeEventListener("beforeprint", beforePrint);
+            window.removeEventListener("afterprint", afterPrint);
+        };
+    }, []);
 
     useEffect(() => {
 
@@ -339,8 +360,8 @@ function ReportDashboard({ token }) {
                             <div className="ar-chart">
 
                                 <ResponsiveContainer
-                                    width="100%"
-                                    height="100%"
+                                    width={printing ? 440 : "100%"}
+                                    height={printing ? 180 : "100%"}
                                 >
 
                                     <BarChart
@@ -409,8 +430,8 @@ function ReportDashboard({ token }) {
                                     <div className="ar-donut">
 
                                         <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
+                                            width={printing ? 440 : "100%"}
+                                            height={printing ? 180 : "100%"}
                                         >
 
                                             <PieChart>
@@ -522,8 +543,8 @@ function ReportDashboard({ token }) {
                             <div className="ar-chart">
 
                                 <ResponsiveContainer
-                                    width="100%"
-                                    height="100%"
+                                    width={printing ? 440 : "100%"}
+                                    height={printing ? 180 : "100%"}
                                 >
 
                                     <BarChart
