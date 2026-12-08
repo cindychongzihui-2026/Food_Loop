@@ -31,7 +31,7 @@ public class AIService {
         return "Suggest three practical ways a campus cafeteria can reduce food waste.\n"
                 + "Number of waste records: " + records.length + "\n"
                 + "Total leftover portions: " + leftoverPortions + "\n"
-                + "Total recorded waste: " + wasteKg + " kg\n"
+                + "Total recorded waste: " + String.format(java.util.Locale.US, "%.2f", wasteKg) + " kg\n"
                 + "Give three short, numbered suggestions in plain text. Do not infer trends, causes, serving sizes, or consumption from these aggregate figures. Clearly distinguish recorded waste weight from leftover portion count.";
     }
 
