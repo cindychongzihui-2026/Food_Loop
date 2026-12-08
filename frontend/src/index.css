@@ -208,3 +208,34 @@ img {
     font-size: 1.25rem;
   }
 }
+/* Global scrollbar styling */
+* {
+    scrollbar-width: thin !important;
+    scrollbar-color: transparent transparent !important;
+}
+
+*:hover {
+    scrollbar-color: #B8C9BC transparent !important;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 10px;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+    background: #B8C9BC;
+}
+
+*::-webkit-scrollbar-button {
+    display: none;
+}
