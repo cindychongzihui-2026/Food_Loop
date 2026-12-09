@@ -191,6 +191,7 @@ public class ReservationMenu implements ConsoleMenu {
                 continue;
             }
 
+            System.out.println("Record "+(displayed+1));
             printReservation(r);
             displayed++;
         }
@@ -208,13 +209,9 @@ public class ReservationMenu implements ConsoleMenu {
     private void printReservation(Reservation r) {
 
         System.out.println("--------------------------------");
-        System.out.println("Reservation ID : "
-                + r.getReservationId());
+
 
         System.out.println("Food           : " + foodName(r));
-        System.out.println("Food ID        : " + r.getFoodId());
-        System.out.println("Student ID     : " + r.getStudentId());
-        System.out.println("Cafeteria ID   : " + r.getCafeteriaId());
         System.out.println("Quantity       : " + r.getQuantity());
 
         System.out.printf("Total Price    : RM %.2f%n",
@@ -302,21 +299,8 @@ public class ReservationMenu implements ConsoleMenu {
      */
     private void viewDetails(Scanner scanner, User actor) {
 
-        String id = ConsoleInput.readNonEmptyString(
-                scanner, "Enter reservation ID: ");
-
-        Reservation[] reservations =
-                context.reservationService.listFor(actor);
-
-        for (Reservation r : reservations) {
-
-            if (r.getReservationId().equals(id)) {
-                printReservation(r);
-                return;
-            }
-        }
-
-        System.out.println("Reservation not found.");
+        Reservation r=selectReservation(scanner,actor,false);
+        if(r!=null) printReservation(r);
     }
 
     /**
@@ -331,8 +315,14 @@ public class ReservationMenu implements ConsoleMenu {
 
         System.out.println("\n========== RESERVE FOOD ==========");
 
-        String foodId = ConsoleInput.readNonEmptyString(
-                scanner, "Enter food ID: ");
+        FoodItem[] foods=context.foodService.browse(null,null,"deadlineAsc");
+        FoodItem[] choices=new FoodItem[foods.length]; int count=0;
+        for(FoodItem food:foods) { User owner=context.userService.findById(food.getCafeteriaId()); if(food.isAvailable() && owner instanceof model.Cafeteria && owner.isActive()) { choices[count++]=food; System.out.printf("%d. %s | RM %.2f | Stock %d%n",count,food.getFoodName(),food.getDiscountedPriceCents()/100.0,food.getAvailableQuantity()); } }
+        if(count==0) { System.out.println("No available food."); return; }
+        int selected=ConsoleInput.readInt(scanner,"Food number (0 to cancel): ");
+        if(selected==0) return;
+        if(selected<1||selected>count) throw new IllegalArgumentException("Invalid number.");
+        String foodId=choices[selected-1].getFoodId();
 
         int quantity = ConsoleInput.readInt(
                 scanner, "Enter quantity: ");
@@ -360,10 +350,9 @@ public class ReservationMenu implements ConsoleMenu {
     private void cancelReservation(Scanner scanner, User actor)
             throws InvalidReservationException, IOException {
 
-        displayReservations(actor, "ACTIVE");
-
-        String id = ConsoleInput.readNonEmptyString(
-                scanner, "Enter reservation ID to cancel: ");
+        Reservation selected=selectReservation(scanner,actor,true);
+        if(selected==null) return;
+        String id=selected.getReservationId();
 
         if (!ConsoleInput.confirm(scanner, "Confirm cancellation?")) {
             System.out.println("Operation cancelled.");
@@ -384,10 +373,9 @@ public class ReservationMenu implements ConsoleMenu {
     private void confirmCollection(Scanner scanner, User actor)
             throws InvalidReservationException, IOException {
 
-        displayReservations(actor, "ACTIVE");
-
-        String id = ConsoleInput.readNonEmptyString(
-                scanner, "Enter reservation ID to collect: ");
+        Reservation selected=selectReservation(scanner,actor,true);
+        if(selected==null) return;
+        String id=selected.getReservationId();
 
         if (!ConsoleInput.confirm(scanner, "Confirm food collection?")) {
             System.out.println("Operation cancelled.");
@@ -400,5 +388,11 @@ public class ReservationMenu implements ConsoleMenu {
         System.out.println("Collection confirmed successfully.");
 
         printReservation(reservation);
+    }
+    private Reservation selectReservation(Scanner s,User actor,boolean activeOnly) {
+        Reservation[] all=context.reservationService.listFor(actor), choices=new Reservation[all.length]; int n=0;
+        for(int i=all.length-1;i>=0;i--) { Reservation r=all[i]; if(activeOnly && r.getStatus()!=ReservationStatus.RESERVED) continue; choices[n++]=r; System.out.printf("%d. %s | %s | Qty %d | %s%n",n,foodName(r),r.getStatus(),r.getQuantity(),r.getReservedAt()); }
+        if(n==0) { System.out.println("No reservations."); return null; }
+        int selected=ConsoleInput.readInt(s,"Reservation number (0 to cancel): "); if(selected==0) return null; if(selected<1||selected>n) throw new IllegalArgumentException("Invalid number."); return choices[selected-1];
     }
 }
