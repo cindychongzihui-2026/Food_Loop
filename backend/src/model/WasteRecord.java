@@ -3,6 +3,7 @@ package model;
 
 import java.time.LocalDate;
 
+/** Represents a cafeteria food waste record. */
 public class WasteRecord {
 
     private final String recordId;

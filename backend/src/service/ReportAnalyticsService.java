@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
+/** Calculates sustainability analytics for selected periods. */
 public class ReportAnalyticsService {
 
     private final ReservationService reservationService;
@@ -25,6 +26,7 @@ public class ReportAnalyticsService {
         this.impactService = impactService;
     }
 
+    /** Generates sustainability analytics for the selected period. */
     public JsonObject generate(User actor, String period)
             throws IOException {
 

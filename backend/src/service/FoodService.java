@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 
+/** Manages surplus food listings and stock operations. */
 public class FoodService {
 
     private static final int MAX_FOODS = 1000;
@@ -44,6 +45,7 @@ public class FoodService {
         loadFromFile();
     }
 
+    /** Validates and creates a surplus food listing. */
     public FoodItem addFood(User actor, FoodItem food)
             throws StorageFullException {
 
@@ -124,6 +126,7 @@ public class FoodService {
         return newFood;
     }
 
+    /** Updates an existing food listing. */
     public FoodItem updateFood(User actor, String foodId, FoodItem updatedFood) {
 
         if (!(actor instanceof Cafeteria)) {
@@ -201,6 +204,7 @@ public class FoodService {
         throw new InvalidFoodException("Food item not found.");
     }
 
+    /** Deactivates an eligible food listing. */
     public void deactivateFood(User actor, String foodId) {
 
         if (!(actor instanceof Cafeteria)) {
@@ -284,6 +288,7 @@ public class FoodService {
                 "Food item not found.");
     }
 
+    /** Searches, filters and sorts food listings. */
     public FoodItem[] browse(String query, String category, String sort) {
 
         if (query != null && (query.contains("|")
@@ -383,6 +388,7 @@ public class FoodService {
         return finalResults;
     }
 
+    /** Retrieves listings belonging to the cafeteria. */
     public FoodItem[] listOwned(User actor) {
 
         if (!(actor instanceof Cafeteria)) {
@@ -416,6 +422,7 @@ public class FoodService {
         return finalResults;
     }
 
+    /** Deducts reserved quantities from available stock. */
     public void reduceStock(String foodId, int quantity) {
 
         if (foodId == null || foodId.trim().isEmpty()) {
@@ -471,6 +478,7 @@ public class FoodService {
                 "Food item not found.");
     }
 
+    /** Restores available food stock. */
     public void restoreStock(String foodId, int quantity) {
 
         if (foodId == null || foodId.trim().isEmpty()) {

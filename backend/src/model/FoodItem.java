@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDateTime;
 
+/** Represents a surplus food listing. */
 public class FoodItem {
 
     private final String foodId;

@@ -1,5 +1,6 @@
 package model;
 
+/** Stores calculated sustainability impact statistics. */
 public class ImpactSummary {
     private final long mealsRescued;
     private final long moneySavedCents;

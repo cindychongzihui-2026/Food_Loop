@@ -10,6 +10,7 @@ import service.UserService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/** Handles sustainability report requests. */
 public class ReportHandler implements HttpHandler {
     private final UserService users;
     private final ReportService reports;

@@ -31,3 +31,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/backend/config.txt
+/backend/data/ai_log.txt
+/backend/reports/

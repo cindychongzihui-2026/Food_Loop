@@ -1,6 +1,7 @@
 
 package model;
 
+/** Represents a cafeteria account. */
 public class Cafeteria extends User {
 
     private String cafeteriaName;

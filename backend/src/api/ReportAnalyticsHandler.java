@@ -15,6 +15,7 @@ import model.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/** Handles sustainability analytics requests. */
 public class ReportAnalyticsHandler
         implements HttpHandler {
 

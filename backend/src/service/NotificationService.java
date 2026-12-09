@@ -9,6 +9,7 @@ import java.util.UUID;
 import util.FileManager;
 import java.io.IOException;
 
+/** Manages user notifications and persistent read status. */
 public class NotificationService {
 
     private static final String NOTIFICATION_FILE = "data/notifications.txt";
@@ -17,6 +18,7 @@ public class NotificationService {
 
     private int notificationCount = 0;
 
+    /** Creates and stores a user notification. */
     public synchronized void add(String userId, String message)
             throws StorageFullException, IOException {
 
@@ -67,6 +69,7 @@ public class NotificationService {
         }
     }
 
+    /** Retrieves notifications belonging to the user. */
     public synchronized Notification[] listFor(User actor) {
 
         int count = 0;
@@ -91,6 +94,7 @@ public class NotificationService {
         return result;
     }
 
+    /** Marks a selected notification as read. */
     public synchronized void markRead(User actor, String notificationId)
             throws InvalidReservationException, IOException {
 
@@ -137,6 +141,7 @@ public class NotificationService {
                 "Notification not found.");
     }
 
+    /** Saves notification records to a text file. */
     public synchronized void save() throws IOException {
 
         String[] records = new String[notificationCount];
@@ -158,6 +163,7 @@ public class NotificationService {
                 notificationCount);
     }
 
+    /** Loads notification records from a text file. */
     public synchronized void load() throws IOException {
 
         FileManager.ensureFileExists(NOTIFICATION_FILE);
@@ -216,6 +222,7 @@ public class NotificationService {
         notificationCount = count;
     }
 
+    /** Marks all user notifications as read. */
     public synchronized int markAllRead(User actor)
             throws InvalidReservationException, IOException {
 

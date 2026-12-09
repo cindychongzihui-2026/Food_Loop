@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/** Manages food reservations, cancellation, collection and expiration. */
 public class ReservationService {
 
     private static final String RESERVATION_FILE = "data/reservations.txt";
@@ -277,6 +278,7 @@ public class ReservationService {
                         + " has been collected successfully.");
     }
 
+    /** Creates a reservation and updates available stock. */
     public synchronized Reservation reserve(
             User actor, String foodId, int quantity)
             throws InvalidReservationException,
@@ -370,6 +372,7 @@ public class ReservationService {
         return r;
     }
 
+    /** Cancels an eligible reservation and restores stock when permitted. */
     public synchronized Reservation cancel(
             User actor, String reservationId)
             throws InvalidReservationException, IOException {
@@ -482,6 +485,7 @@ public class ReservationService {
         return null;
     }
 
+    /** Retrieves reservations according to user permissions. */
     public Reservation[] listFor(User actor) {
 
         Reservation[] temp = new Reservation[reservationCount];
@@ -521,6 +525,7 @@ public class ReservationService {
         return result;
     }
 
+    /** Retrieves successfully collected reservations. */
     public Reservation[] listCollected() {
 
         int count = 0;
@@ -579,6 +584,7 @@ public class ReservationService {
         }
     }
 
+    /** Updates reservations that have passed their collection deadline. */
     public synchronized void expireDue() throws IOException {
 
         Reservation[] backup = new Reservation[reservationCount];
@@ -621,6 +627,7 @@ public class ReservationService {
         }
     }
 
+    /** Confirms successful food collection. */
     public synchronized Reservation collect(User actor, String reservationId)
             throws InvalidReservationException, IOException {
 
@@ -697,6 +704,7 @@ public class ReservationService {
         return r;
     }
 
+    /** Saves reservation records to persistent storage. */
     public void save() throws IOException {
 
         String[] records = new String[reservationCount];
@@ -731,6 +739,7 @@ public class ReservationService {
                 reservationCount);
     }
 
+    /** Loads reservation records from persistent storage. */
     public void load() throws IOException {
 
         FileManager.ensureFileExists(RESERVATION_FILE);

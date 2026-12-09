@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/** Manages user accounts, authentication and authorization. */
 public class UserService {
 
     // Maximum number of users

@@ -18,6 +18,7 @@ import java.net.URLDecoder;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/** Handles food waste record operations. */
 public class WasteHandler implements HttpHandler {
     private final UserService users;
     private final ImpactAPI impact;

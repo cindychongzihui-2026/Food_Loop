@@ -18,6 +18,7 @@ import exception.InvalidSessionException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/** Handles navigation badge updates. */
 public class NavigationBadgeHandler
         implements HttpHandler {
 

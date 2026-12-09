@@ -1,6 +1,7 @@
 
 package model;
 
+/** Represents a student account. */
 public class Student extends User {
 
     private String matricNo;

@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
+/** Tracks whether cafeteria users have viewed order updates. */
 public class OrderSeenService {
 
     private final Path directory = Path.of("data", "order-seen");
@@ -41,6 +42,7 @@ public class OrderSeenService {
         return directory.resolve(userId + ".txt");
     }
 
+    /** Generates a consistent version of current orders. */
     public String getCurrentVersion(User actor)
             throws IOException {
 
@@ -96,6 +98,7 @@ public class OrderSeenService {
         }
     }
 
+    /** Checks whether order updates remain unseen. */
     public synchronized boolean hasUpdates(User actor)
             throws IOException {
 
@@ -115,6 +118,7 @@ public class OrderSeenService {
         return !currentVersion.equals(seenVersion);
     }
 
+    /** Records that current orders have been viewed. */
     public synchronized void markSeen(
             User actor,
             String version) throws IOException {

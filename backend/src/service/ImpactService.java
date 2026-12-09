@@ -8,6 +8,7 @@ import model.User;
 import model.ImpactSummary;
 import java.time.LocalDate;
 
+/** Manages waste records and calculates sustainability impact. */
 public class ImpactService {
         private final ReservationService reservationService;
 
@@ -15,6 +16,7 @@ public class ImpactService {
         this.reservationService = reservationService;
     }
 
+    /** Calculates sustainability impact statistics. */
     public ImpactSummary calculateImpact(User actor) {
         return calculateImpact(actor, reservationService.listCollected());
     }
@@ -104,6 +106,7 @@ public class ImpactService {
 
         return new ImpactSummary(mealsRescued, moneySavedCents, recordedWasteKg);
     }
+        /** Retrieves accessible waste records. */
         public synchronized WasteRecord[] listWaste(User actor) {
         if (actor == null || !actor.isActive()) {
             throw new SecurityException("An active account is required.");
@@ -152,10 +155,12 @@ public class ImpactService {
 
         return lines;
     }
+        /** Saves waste records to persistent storage. */
         public synchronized void save() throws java.io.IOException {
         String[] lines = wasteLines();
         util.FileManager.writeLines("data/waste_records.txt", lines, lines.length);
     }
+        /** Loads waste records from persistent storage. */
         public synchronized void load() throws java.io.IOException, InvalidWasteRecordException {
         String[] lines = util.FileManager.readLines(
                 "data/waste_records.txt", wasteRecords.length);
@@ -200,6 +205,7 @@ public class ImpactService {
             throw error;
         }
     }
+        /** Validates and stores a food waste record. */
         public synchronized WasteRecord recordWaste(User actor, WasteRecord record)
             throws InvalidWasteRecordException, java.io.IOException, exception.StorageFullException {
         validateWasteSubmission(actor, record);
