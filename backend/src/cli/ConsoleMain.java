@@ -1,50 +1,41 @@
 package cli;
-
 import java.util.Scanner;
-
-/**
- * Entry point for the FoodLoop console interface.
- */
+import model.User;
+/** Entry point for the FoodLoop console interface. */
 public class ConsoleMain {
-
     public static void main(String[] args) {
-        try (Scanner scanner = new Scanner(System.in)) {
-
-            ConsoleContext context = new ConsoleContext();
-
-            while (true) {
-                System.out.println("\n================================");
-                System.out.println("        FOODLOOP SYSTEM");
-                System.out.println("================================");
-                System.out.println("1. Login");
-                System.out.println("2. Register as Student");
-                System.out.println("3. Register as Cafeteria");
-                System.out.println("4. Forgot Password");
-                System.out.println("0. Exit");
-
-                int choice = ConsoleInput.readInt(
-                        scanner, "Enter your choice: ");
-
-                switch (choice) {
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                        System.out.println("Module pending integration.");
-                        break;
-
-                    case 0:
-                        System.out.println("Goodbye!");
-                        return;
-
-                    default:
-                        System.out.println("Invalid choice.");
+        try(Scanner s=new Scanner(System.in)) {
+            ConsoleContext c=new ConsoleContext(); AuthMenu auth=new AuthMenu(c);
+            while(true) {
+                System.out.println("\nFOODLOOP\n1. Login\n2. Register student\n3. Register cafeteria\n0. Exit");
+                switch(ConsoleInput.readInt(s,"Choice: ")) {
+                    case 0: return;
+                    case 1: User u=auth.login(s); if(u!=null) { try { dashboard(s,c,u); } finally { auth.logout(); } } break;
+                    case 2: auth.register(s,true); break;
+                    case 3: auth.register(s,false); break;
+                    default: System.out.println("Invalid choice.");
                 }
             }
-
-        } catch (Exception e) {
-            System.out.println("Unable to start FoodLoop CLI: "
-                    + e.getMessage());
+        } catch(Exception e) { System.out.println("CLI error: "+e.getMessage()); }
+    }
+    /** Dispatch authenticated users to their permitted modules. */
+    private static void dashboard(Scanner s,ConsoleContext c,User u) {
+        boolean admin="ADMIN".equals(u.getRole());
+        while(u.isActive()) {
+            System.out.println("\nWelcome "+u.getName()+" ("+u.getRole()+")\n1. Food listings\n2. Reservations\n3. Notifications\n4. Account");
+            if(admin) System.out.println("5. Admin management");
+            System.out.println("6. Sustainability\n0. Logout");
+            switch(ConsoleInput.readInt(s,"Choice: ")) {
+                case 0: return;
+                case 1: new FoodMenu(c).show(s,u); break;
+                case 2: new ReservationMenu(c).show(s,u); break;
+                case 3: new NotificationMenu(c).show(s,u); break;
+                case 4: new AccountMenu(c).show(s,u); return;
+                case 6: new SustainabilityMenu(c).show(s,u); break;
+                case 5: if(admin) new AdminMenu(c).show(s,u); else System.out.println("Access denied."); break;
+                default: System.out.println("Invalid choice.");
+            }
         }
     }
 }
+

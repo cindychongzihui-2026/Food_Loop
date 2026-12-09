@@ -135,8 +135,7 @@ public class NotificationMenu implements ConsoleMenu {
 
             System.out.println("--------------------------------");
 
-            System.out.println("Notification ID: "
-                    + notification.getNotificationId());
+            System.out.println("Notification " + (displayed+1));
 
             System.out.println("Created At     : "
                     + notification.getCreatedAt());
@@ -166,10 +165,11 @@ public class NotificationMenu implements ConsoleMenu {
             Scanner scanner, User actor)
             throws InvalidReservationException, IOException {
 
-        displayNotifications(actor, true);
-
-        String id = ConsoleInput.readNonEmptyString(
-                scanner, "Enter notification ID: ");
+        Notification[] all=context.notificationService.listFor(actor), choices=new Notification[all.length]; int n=0;
+        for(int i=all.length-1;i>=0;i--) if(!all[i].isRead()) { choices[n++]=all[i]; System.out.println(n+". "+all[i].getMessage()); }
+        if(n==0) { System.out.println("No unread notifications."); return; }
+        int selected=ConsoleInput.readInt(scanner,"Notification number (0 to cancel): "); if(selected==0) return; if(selected<1||selected>n) throw new IllegalArgumentException("Invalid number.");
+        String id=choices[selected-1].getNotificationId();
 
         context.notificationService.markRead(actor, id);
 
