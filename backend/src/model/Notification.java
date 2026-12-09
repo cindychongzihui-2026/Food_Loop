@@ -3,6 +3,7 @@ package model;
 
 import java.time.LocalDateTime;
 
+/** Represents a user notification and its read status. */
 public class Notification {
 
     private final String notificationId;

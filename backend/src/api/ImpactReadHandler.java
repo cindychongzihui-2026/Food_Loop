@@ -11,6 +11,7 @@ import service.UserService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/** Handles impact statistics and AI recommendation requests. */
 public class ImpactReadHandler implements HttpHandler {
     private final UserService users;
     private final ImpactService impact;

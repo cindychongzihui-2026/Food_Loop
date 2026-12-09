@@ -19,6 +19,7 @@ public class ConsoleContext {
     public final ReportService reportService;
     public final ReportAnalyticsService reportAnalyticsService;
 
+    /** Initializes shared services and loads persistent records. */
     public ConsoleContext() throws Exception {
         userService = new UserService();
         foodService = new FoodService();

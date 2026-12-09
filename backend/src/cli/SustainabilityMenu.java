@@ -9,6 +9,7 @@ import exception.AIServiceException;
 public class SustainabilityMenu implements ConsoleMenu {
     private final ConsoleContext c;
     public SustainabilityMenu(ConsoleContext context) { c=context; }
+    /** Displays sustainability operations according to user permissions. */
     @Override public void show(Scanner s, User u) {
         if(u==null || !u.isActive()) return;
         boolean cafe="CAFETERIA".equals(u.getRole()), staff=cafe||"ADMIN".equals(u.getRole());
@@ -33,6 +34,7 @@ public class SustainabilityMenu implements ConsoleMenu {
             catch(Exception e) { System.out.println("Unable to complete: "+e.getMessage()); }
         }
     }
+    /** Collects waste information and saves a validated record. */
     private void record(Scanner s,User u) throws Exception {
         LocalDate date=LocalDate.parse(ConsoleInput.readNonEmptyString(s,"Date (YYYY-MM-DD): "));
         String category=ConsoleInput.readNonEmptyString(s,"Food category: ");
@@ -41,12 +43,14 @@ public class SustainabilityMenu implements ConsoleMenu {
         String reason=ConsoleInput.readNonEmptyString(s,"Reason: ");
         if(ConsoleInput.confirm(s,"Save waste record?")) { c.impactService.recordWaste(u,new WasteRecord("","",date,category,portions,kg,reason)); System.out.println("Waste record saved."); }
     }
+    /** Displays accessible waste records. */
     private void history(Scanner s,User u) {
         System.out.print("Search (Enter for all): "); String query=s.nextLine();
         var overview=new WasteHistoryService().generate(c.impactService.listWaste(u),query,"ALL");
         System.out.printf("Total records: %d | Portions: %d | Waste: %.2f kg%n",overview.totalRecords(),overview.totalPortions(),overview.totalWasteKg());
         int i=1; for(WasteRecord r:overview.records()) System.out.printf("%d. %s | %s | %d portions | %.2f kg | %s%n",i++,r.getDate(),r.getFoodCategory(),r.getLeftoverQuantity(),r.getWasteKg(),r.getReason());
     }
+    /** Displays sustainability analytics for the selected period. */
     private void analytics(Scanner s,User u) throws Exception {
         String period=ConsoleInput.readNonEmptyString(s,"Period (7/30/ALL): ").toUpperCase(java.util.Locale.ROOT);
         var a=c.reportAnalyticsService.generate(u,period);

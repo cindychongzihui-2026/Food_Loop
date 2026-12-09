@@ -40,6 +40,7 @@ public class FoodMenu implements ConsoleMenu {
         }
     }
     private boolean visible(FoodItem f) { User owner=context.userService.findById(f.getCafeteriaId()); return f.isAvailable() && owner instanceof Cafeteria && owner.isActive(); }
+    /** Selects a listing belonging to the current cafeteria. */
     private FoodItem owned(Scanner s,User u) { FoodItem f=select(s,context.foodService.listOwned(u)); if(!f.getCafeteriaId().equals(u.getUserId())) throw new SecurityException("Not your listing."); return f; }
     /** Search and filter available listings using the existing service. */
     private void browse(Scanner s) {
@@ -65,8 +66,10 @@ public class FoodMenu implements ConsoleMenu {
         return new FoodItem(old==null?"TEMP":old.getFoodId(),u.getUserId(),name,desc,category,original,discount,qty,old==null?qty:old.getAvailableQuantity(),prepared,deadline,optional(s,"Allergens: "),optional(s,"Dietary info: "),old==null||old.isActive());
     }
     private String ownerName(FoodItem f) { User u=context.userService.findById(f.getCafeteriaId()); return u instanceof Cafeteria c?c.getCafeteriaName():"Unavailable"; }
+    /** Retrieves available listings from active cafeterias. */
     private FoodItem[] available() { FoodItem[] all=context.foodService.browse(null,null,"deadlineAsc"); FoodItem[] result=new FoodItem[all.length]; int n=0; for(FoodItem f:all) if(visible(f)) result[n++]=f; return java.util.Arrays.copyOf(result,n); }
     private void list(FoodItem[] foods) { for(int i=0;i<foods.length;i++) { System.out.print((i+1)+". "); print(foods[i]); } if(foods.length==0) System.out.println("No listings."); }
+    /** Allows users to select a food listing by number. */
     private FoodItem select(Scanner s,FoodItem[] foods) { list(foods); if(foods.length==0) throw new IllegalArgumentException("No listings."); int n=ConsoleInput.readInt(s,"Food number (0 to cancel): "); if(n<1||n>foods.length) throw new IllegalArgumentException("Selection cancelled or invalid."); return foods[n-1]; }
     private void print(FoodItem f) {
         User owner=context.userService.findById(f.getCafeteriaId());

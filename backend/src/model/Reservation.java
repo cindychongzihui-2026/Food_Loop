@@ -3,6 +3,7 @@ package model;
 
 import java.time.LocalDateTime;
 
+/** Represents a food reservation and its collection details. */
 public class Reservation {
 
     private final String reservationId;

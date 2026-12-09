@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import model.ImpactSummary;
 
+/** Generates sustainability reports. */
 public class ReportService {
         private final ImpactService impactService;
 
@@ -11,6 +12,7 @@ public class ReportService {
         this.impactService = impactService;
     }
 
+    /** Generates a sustainability text report. */
     public String generate(model.User actor) {
         if (actor == null || !actor.isActive()
                 || (!"CAFETERIA".equals(actor.getRole()) && !"ADMIN".equals(actor.getRole()))) {

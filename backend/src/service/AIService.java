@@ -1,5 +1,6 @@
 package service;
 
+/** Provides AI-generated sustainability advice using aggregate waste records. */
 public class AIService {
     private final ImpactService impactService;
     private final AIHelper helper = new AIHelper();
@@ -8,6 +9,7 @@ public class AIService {
         this.impactService = impactService;
     }
 
+    /** Validates access and requests recommendations through AIHelper. */
     public String advise(model.User actor) throws exception.AIServiceException {
         checkAdvisorAccess(actor);
         model.WasteRecord[] records = impactService.listWaste(actor);
@@ -19,6 +21,7 @@ public class AIService {
         return helper.ask(buildPrompt(records));
     }
 
+    /** Builds an AI prompt using aggregate waste information. */
     private String buildPrompt(model.WasteRecord[] records) {
 
         double wasteKg = 0;
@@ -35,6 +38,7 @@ public class AIService {
                 + "Give three short, numbered suggestions in plain text. Do not infer trends, causes, serving sizes, or consumption from these aggregate figures. Clearly distinguish recorded waste weight from leftover portion count.";
     }
 
+    /** Restricts AI advice to active cafeteria accounts. */
     private void checkAdvisorAccess(model.User actor) {
         if (actor == null || !actor.isActive() || !"CAFETERIA".equals(actor.getRole())) {
             throw new SecurityException("Only active cafeteria accounts can use the AI advisor.");

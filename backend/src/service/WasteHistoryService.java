@@ -4,8 +4,10 @@ import model.WasteRecord;
 
 import java.util.Locale;
 
+/** Processes waste history, filtering and summary statistics. */
 public class WasteHistoryService {
 
+    /** Generates filtered waste history and summary statistics. */
     public Overview generate(
             WasteRecord[] records,
             String query,

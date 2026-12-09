@@ -389,6 +389,7 @@ public class ReservationMenu implements ConsoleMenu {
 
         printReservation(reservation);
     }
+    /** Selects an accessible reservation using a numbered menu. */
     private Reservation selectReservation(Scanner s,User actor,boolean activeOnly) {
         Reservation[] all=context.reservationService.listFor(actor), choices=new Reservation[all.length]; int n=0;
         for(int i=all.length-1;i>=0;i--) { Reservation r=all[i]; if(activeOnly && r.getStatus()!=ReservationStatus.RESERVED) continue; choices[n++]=r; System.out.printf("%d. %s | %s | Qty %d | %s%n",n,foodName(r),r.getStatus(),r.getQuantity(),r.getReservedAt()); }

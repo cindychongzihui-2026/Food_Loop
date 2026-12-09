@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 
 /** Sends Gemini requests and logs successful replies without external JSON libraries. */
 public class AIHelper {
+    /** Sends an AI request, parses the response and logs the recommendation. */
     public String ask(String prompt) throws AIServiceException {
         HttpURLConnection connection = null;
         try {
@@ -38,6 +39,7 @@ public class AIHelper {
         catch (IllegalArgumentException e) { throw new AIServiceException("AI provider returned an unreadable reply."); }
         finally { if (connection != null) connection.disconnect(); }
     }
+    /** Escapes special characters for JSON processing. */
     private static String escape(String s) {
         StringBuilder b = new StringBuilder();
         for (int i=0;i<s.length();i++) {
@@ -48,6 +50,7 @@ public class AIHelper {
         }
         return b.toString();
     }
+    /** Appends timestamped AI recommendations to the text log. */
     private static synchronized void log(String reply) throws IOException {
         Files.createDirectories(Path.of("data"));
         Files.writeString(Path.of("data/ai_log.txt"), LocalDateTime.now()+" | "+escape(reply)+System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -72,6 +75,7 @@ public class AIHelper {
         } catch(RuntimeException e) { throw new AIServiceException("Gemini returned no readable advice."); }
     }
     private static int ws(String s,int i) { while(i<s.length()&&Character.isWhitespace(s.charAt(i))) i++; return i; }
+    /** Identifies the end position of a JSON value. */
     private static int end(String s,int i) {
         char c=s.charAt(i);
         if(c=='"') { for(int j=i+1;j<s.length();j++) { if(s.charAt(j)=='\\') j++; else if(s.charAt(j)=='"') return j+1; } throw new IllegalArgumentException(); }
@@ -79,11 +83,13 @@ public class AIHelper {
         int j=i; while(j<s.length()&&",]} \r\n\t".indexOf(s.charAt(j))<0) j++; if(j==i) throw new IllegalArgumentException(); return j;
     }
     private static String field(String s,String name) { String v=optional(s,name); if(v==null) throw new IllegalArgumentException(); return v; }
+    /** Retrieves an optional field from a JSON object. */
     private static String optional(String s,String name) {
         int i=ws(s,0); if(s.charAt(i)!='{') throw new IllegalArgumentException(); i=ws(s,i+1);
         while(s.charAt(i)!='}') { int j=end(s,i); String key=decode(s.substring(i,j)); i=ws(s,j); if(s.charAt(i++)!=':') throw new IllegalArgumentException(); i=ws(s,i); j=end(s,i); if(key.equals(name)) return s.substring(i,j); i=ws(s,j); if(s.charAt(i)==',') i=ws(s,i+1); else if(s.charAt(i)!='}') throw new IllegalArgumentException(); }
         return null;
     }
+    /** Decodes escaped characters in a JSON string. */
     private static String decode(String s) {
         if(s.charAt(0)!='"'||s.charAt(s.length()-1)!='"') throw new IllegalArgumentException(); StringBuilder b=new StringBuilder();
         for(int i=1;i<s.length()-1;i++) { char c=s.charAt(i); if(c!='\\') { b.append(c); continue; } c=s.charAt(++i); switch(c) { case 'n': b.append('\n'); break; case 'r': b.append('\r'); break; case 't': b.append('\t'); break; case 'b': b.append('\b'); break; case 'f': b.append('\f'); break; case '"': case '\\': case '/': b.append(c); break; case 'u': b.append((char)Integer.parseInt(s.substring(i+1,i+5),16)); i+=4; break; default: throw new IllegalArgumentException(); } } return b.toString();

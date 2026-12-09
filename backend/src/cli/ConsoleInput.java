@@ -7,6 +7,7 @@ import java.util.Scanner;
  */
 public class ConsoleInput {
 
+    /** Reads and validates integer input. */
     public static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -18,6 +19,7 @@ public class ConsoleInput {
         }
     }
 
+    /** Reads and validates decimal input. */
     public static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -33,6 +35,7 @@ public class ConsoleInput {
         }
     }
 
+    /** Reads required text input. */
     public static String readNonEmptyString(
             Scanner scanner, String prompt) {
         while (true) {
@@ -47,6 +50,7 @@ public class ConsoleInput {
         }
     }
 
+    /** Obtains confirmation before an operation. */
     public static boolean confirm(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt + " (Y/N): ");

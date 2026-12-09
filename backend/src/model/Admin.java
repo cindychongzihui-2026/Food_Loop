@@ -1,6 +1,7 @@
 
 package model;
 
+/** Represents an administrator account. */
 public class Admin extends User {
 
     public Admin(String userId, String name, String email,

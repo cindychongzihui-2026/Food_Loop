@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
+/** Handles sustainability-related API operations. */
 public class ImpactAPI {
     private final ImpactService impactService;
 

@@ -3,6 +3,7 @@ import java.util.Scanner;
 import model.User;
 /** Entry point for the FoodLoop console interface. */
 public class ConsoleMain {
+    /** Starts the interactive console application. */
     public static void main(String[] args) {
         try(Scanner s=new Scanner(System.in)) {
             ConsoleContext c=new ConsoleContext(); AuthMenu auth=new AuthMenu(c);

@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+/** Manages food image validation and storage. */
 public class FoodImageService {
 
     private static final int MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -28,6 +29,7 @@ public class FoodImageService {
         return imageDirectory.resolve(foodId + ".image");
     }
 
+    /** Identifies supported image formats. */
     public String detectImageType(byte[] image) {
 
         if (image == null || image.length < 12) {
@@ -74,6 +76,7 @@ public class FoodImageService {
                 "Only JPG, PNG and WEBP images are supported.");
     }
 
+    /** Validates and stores a food image. */
     public synchronized void saveImage(
             String foodId,
             byte[] image) throws IOException {
@@ -131,6 +134,7 @@ public class FoodImageService {
                 getImagePath(foodId));
     }
 
+    /** Retrieves a stored food image. */
     public synchronized byte[] readImage(String foodId)
             throws IOException {
 
