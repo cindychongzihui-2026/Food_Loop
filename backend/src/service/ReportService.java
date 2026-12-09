@@ -26,6 +26,6 @@ public class ReportService {
                 + "Generated on: " + LocalDate.now() + "\n"
                 + "Meals rescued: " + summary.getMealsRescued() + "\n"
                 + "Money saved: RM " + savings.toPlainString() + "\n"
-                + "Recorded food waste: " + summary.getRecordedWasteKg() + " kg\n";
+                + "Recorded food waste: " + String.format(java.util.Locale.US, "%.2f", summary.getRecordedWasteKg()) + " kg\n";
     }
 }

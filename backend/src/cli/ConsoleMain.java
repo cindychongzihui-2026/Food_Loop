@@ -24,16 +24,18 @@ public class ConsoleMain {
         while(u.isActive()) {
             System.out.println("\nWelcome "+u.getName()+" ("+u.getRole()+")\n1. Food listings\n2. Reservations\n3. Notifications\n4. Account");
             if(admin) System.out.println("5. Admin management");
-            System.out.println("0. Logout");
+            System.out.println("6. Sustainability\n0. Logout");
             switch(ConsoleInput.readInt(s,"Choice: ")) {
                 case 0: return;
                 case 1: new FoodMenu(c).show(s,u); break;
                 case 2: new ReservationMenu(c).show(s,u); break;
                 case 3: new NotificationMenu(c).show(s,u); break;
                 case 4: new AccountMenu(c).show(s,u); return;
+                case 6: new SustainabilityMenu(c).show(s,u); break;
                 case 5: if(admin) new AdminMenu(c).show(s,u); else System.out.println("Access denied."); break;
                 default: System.out.println("Invalid choice.");
             }
         }
     }
 }
+
