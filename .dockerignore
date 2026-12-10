@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/out
+**/dist
+**/data
+**/reports
+**/config.txt
+**/.env*
+data_backup_*
+data_cleanup_backup_*
+backend/src/InvalidReservationTest.java
+backend/src/StorageFullTest.java

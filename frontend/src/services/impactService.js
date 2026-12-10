@@ -1,7 +1,7 @@
 import { handleInvalidSession } from "./api";
 
 export async function recordWaste(token, record) {
-    const response = await fetch("http://localhost:8080/api/waste", {
+    const response = await fetch("/api/waste", {
         method: "POST",
         headers: {
             Authorization: `Bearer ${token}`,
@@ -20,7 +20,7 @@ export async function recordWaste(token, record) {
     return result.data;
 }
 export async function getWasteRecords(token) {
-    const response = await fetch("http://localhost:8080/api/waste", {
+    const response = await fetch("/api/waste", {
         headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -38,7 +38,7 @@ export async function getWasteRecords(token) {
     return result.data;
 }
 export async function getImpactSummary(token) {
-    const response = await fetch("http://localhost:8080/api/impact", {
+    const response = await fetch("/api/impact", {
         headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -58,7 +58,7 @@ export async function getImpactSummary(token) {
     return summary;
 }
 export async function generateReport(token) {
-    const response = await fetch("http://localhost:8080/api/reports", {
+    const response = await fetch("/api/reports", {
         headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -78,7 +78,7 @@ export async function generateReport(token) {
 export async function getReportAnalytics(token, period = "ALL") {
 
     const response = await fetch(
-        `http://localhost:8080/api/reports/analytics?period=${encodeURIComponent(period)}`,
+        `/api/reports/analytics?period=${encodeURIComponent(period)}`,
         {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -126,7 +126,7 @@ export async function getWasteOverview(
     });
 
     const response = await fetch(
-        `http://localhost:8080/api/waste/overview?${params}`,
+        `/api/waste/overview?${params}`,
         {
             headers: {
                 Authorization: `Bearer ${token}`
