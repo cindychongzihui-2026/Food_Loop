@@ -1,4 +1,4 @@
-const API_BASE_URL = "/api";
+const API_BASE_URL = `${window.location.origin}/api`;
 
 const TOKEN_KEY = "foodloop_token";
 
