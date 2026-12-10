@@ -1,0 +1,6 @@
+014c00e2-5ff5-446a-8be4-c943eaf327a2|STUDENT|Amelia Tan|notificationtest@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true|DEMO1||
+f84e9f1f-ddbb-4961-af1c-50a4201fda10|STUDENT|Daniel Lee|studentb@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true|DEMO2||
+d2fb00be-5efa-43c4-926c-2ecbb2335748|CAFETERIA|KK12 Cafeteria|reservationcafe@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true||KK12 Cafeteria|KK12
+e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|CAFETERIA|KK10 Cafeteria|cafekk10@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true||KK10 Cafeteria|KK10
+521ed639-6831-4f67-84d7-2ec19a417b84|STUDENT|Sarah Lim|student.demo@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true|DEMO5||
+968e1ea2-41e2-492c-a901-55ac25e206fd|CAFETERIA|KK13 Cafeteria|cafe.demo@example.com|120000:5uKi+oInqnULQYzbLR+sag==:w8NKhIxDT+Nsz4lCptzHgiIusBDVR7+bmgOcBkhXZLg=|true||KK13 Cafeteria|KK13

@@ -18,6 +18,7 @@ COPY --from=backend-build /backend/out ./out
 COPY --from=backend-build /backend/lib ./lib
 COPY --from=frontend-build /frontend/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/sites-available/default
+COPY demo-seed /app/demo-seed
 COPY start.sh /app/start.sh
 RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh
 EXPOSE 10000

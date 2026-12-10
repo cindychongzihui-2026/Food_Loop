@@ -1,0 +1,12 @@
+W-94b66f05-b93b-4c7f-8754-403f58694308|e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|2026-12-06|Rice|5|1.5|Overproduction
+W-f45ff948-ec1c-48ed-8b89-cd6348778c09|e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|2026-12-05|Noodles|3|0.8|Low demand
+W-30fbe8c3-3f0c-4a18-b51d-bb4dbbf9bdc4|e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|2026-12-04|Rice|2|0.5|Unsold food
+W-65d93b58-a2f4-43da-92ae-49f558ebd806|968e1ea2-41e2-492c-a901-55ac25e206fd|2026-12-06|Rice|4|1.2|Overproduction
+W-fb6ea2b7-aea0-4edd-8cc4-92552a06b158|e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|2026-12-07|Bakery|4|0.8|Low demand
+W-a7b6844a-6f0a-414a-ac06-3da2741f8add|e60dc811-afee-45e3-b30f-0a3fc1c2fbcc|2026-12-08|Snacks|3|0.6|Overproduction
+W-26b0f435-0b7c-4c99-862a-8d1789a48954|d2fb00be-5efa-43c4-926c-2ecbb2335748|2026-12-05|Western|5|1.8|Overproduction
+W-3b4a08c9-b6cd-43f3-8c29-b65f150c4783|d2fb00be-5efa-43c4-926c-2ecbb2335748|2026-12-06|Bakery|3|0.7|Low demand
+W-2708dec8-e2a1-46a1-b74b-728b133477f1|d2fb00be-5efa-43c4-926c-2ecbb2335748|2026-12-07|Beverages|4|1.2|Unsold food
+W-8a37af12-5972-4e0f-a738-28fc3fac8b82|d2fb00be-5efa-43c4-926c-2ecbb2335748|2026-12-08|Western|2|0.6|Low demand
+W-45b3be74-2804-4d00-b114-61076a1cad10|968e1ea2-41e2-492c-a901-55ac25e206fd|2026-12-07|Western|3|1.1|Overproduction
+W-ef6d9a9e-0e31-4342-909a-8f6178bb1655|968e1ea2-41e2-492c-a901-55ac25e206fd|2026-12-08|Bakery|2|0.5|Unsold food
