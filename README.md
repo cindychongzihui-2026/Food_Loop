@@ -286,3 +286,28 @@ Testing covers authentication, food management, reservations, notifications, sus
 - Do not commit API keys, passwords, local user data, or generated files.
 - Gson is included for general HTTP API JSON processing.
 - AI features require a valid API key and internet connection.
+
+## Live Demo
+
+**Website:** https://foodloop-404notfound-um.onrender.com/
+
+FoodLoop is deployed on Render using Docker and can be accessed without local installation.
+
+### Demo Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Student | student.demo@example.com | FoodLoopDemo2026! |
+| Cafeteria | cafekk10@example.com | FoodLoopDemo2026! |
+
+Administrator credentials are available upon request.
+
+The AI Waste Advisor is pre-configured for online testing, subject to Gemini API availability.
+
+### Deployment Notes
+
+- Deployment configuration is available in the `feature/deployment` branch.
+- The free hosting plan may require 50 seconds or longer to start after inactivity.
+- Demo data may reset when the server restarts.
+- Local installation remains supported through the instructions above.
+
